@@ -38,10 +38,11 @@ _FORWARD_PREFIXES = ("mcp-method", "mcp-name", "mcp-param-", "x-mock-")
 
 
 @cache
-def _tool_quotas(raw: str) -> dict[str, int]:
+def _per_tool(raw: str) -> dict[str, int]:
+    """Parse a {"tool": int} JSON setting (MCP_TOOL_QUOTAS, MCP_LOOP_THRESHOLDS)."""
     parsed = json.loads(raw or "{}")
     if not isinstance(parsed, dict):
-        raise ValueError("MCP_TOOL_QUOTAS must be a JSON object")
+        raise ValueError("per-tool settings must be a JSON object")
     return {str(k): int(v) for k, v in parsed.items()}
 
 
@@ -49,11 +50,12 @@ def _policy(request: Request) -> McpPolicy:
     s = get_settings()
     return McpPolicy(
         request.app.state.redis,
-        tool_quotas=_tool_quotas(s.mcp_tool_quotas),
+        tool_quotas=_per_tool(s.mcp_tool_quotas),
         default_quota=s.mcp_tool_quota_default,
         quota_window_s=s.mcp_tool_quota_window_seconds,
         loop_threshold=s.mcp_loop_threshold,
         loop_window_s=s.mcp_loop_window_seconds,
+        loop_thresholds=_per_tool(s.mcp_loop_thresholds),
     )
 
 

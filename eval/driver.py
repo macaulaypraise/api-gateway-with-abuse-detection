@@ -49,9 +49,12 @@ class Outcome:
     RATE_LIMITED = "rate_limited"  # sliding window: 429
     LOGIN_OK = "login_ok"
     LOGIN_FAILED = "login_failed"  # 401: attempt reached the password check
+    LOOP_DETECTED = "loop_detected"  # MCP repeated-call breaker: 429
+    TOOL_QUOTA = "tool_quota"  # MCP per-tool quota: 429
+    MCP_MISMATCH = "mcp_mismatch"  # MCP header/body mismatch: 400
     OTHER = "other"
 
-    BLOCKS = frozenset({SOFT_BLOCK, AUTH_BLOCK, HARD_BLOCK})
+    BLOCKS = frozenset({SOFT_BLOCK, AUTH_BLOCK, HARD_BLOCK, LOOP_DETECTED, TOOL_QUOTA})
 
 
 def classify(resp: Response) -> tuple[str, bool]:
@@ -65,6 +68,14 @@ def classify(resp: Response) -> tuple[str, bool]:
     if resp.headers.get("content-type", "").startswith("application/json"):
         body: Any = resp.json()
         detail = str(body.get("detail", "")) if isinstance(body, dict) else ""
+        error = body.get("error") if isinstance(body, dict) else None
+        if isinstance(error, dict) and code >= 400:  # MCP JSON-RPC error
+            data = error.get("data")
+            reason = str(data.get("reason", "")) if isinstance(data, dict) else ""
+            if reason in (Outcome.LOOP_DETECTED, Outcome.TOOL_QUOTA):
+                return reason, False
+            if error.get("code") == -32020:
+                return Outcome.MCP_MISMATCH, False
     throttled = code in (200, 401) and "retry-after" in resp.headers
     if code == 200:
         return (
@@ -171,7 +182,7 @@ def _jittered(events: list[Event], jitter_ms: float, rng: random.Random) -> list
         t = ev.t + abs(rng.gauss(0, jitter_ms / 1000))
         t = max(t, last.get(ev.session_id, -1.0) + 0.001)  # keep per-session order
         last[ev.session_id] = t
-        out.append(Event(t, ev.session_id, ev.method, ev.path, ev.json))
+        out.append(Event(t, ev.session_id, ev.method, ev.path, ev.json, ev.headers))
     return sorted(out, key=lambda e: e.t)
 
 
@@ -206,7 +217,7 @@ async def run_scenario(
 
         h.clock.set(base + ev.t)
         session = scenario.sessions[ev.session_id]
-        headers = {"X-Forwarded-For": session.ip}
+        headers = {**(ev.headers or {}), "X-Forwarded-For": session.ip}
         if session.id in tokens:
             headers["Authorization"] = f"Bearer {tokens[session.id]}"
         resp = await h.client.request(ev.method, ev.path, headers=headers, json=ev.json)

@@ -181,12 +181,14 @@ class McpPolicy:
         quota_window_s: int,
         loop_threshold: int,
         loop_window_s: int,
+        loop_thresholds: Mapping[str, int] | None = None,
     ) -> None:
         self._counter = redis.register_script(_counter_source())
         self.tool_quotas = dict(tool_quotas)
         self.default_quota = default_quota
         self.quota_window_ms = quota_window_s * 1000
         self.loop_threshold = loop_threshold
+        self.loop_thresholds = dict(loop_thresholds or {})
         self.loop_window_ms = loop_window_s * 1000
 
     async def _count(self, key: str, window_ms: int) -> tuple[int, int]:
@@ -206,11 +208,12 @@ class McpPolicy:
         n, ttl = await self._count(
             f"loop:{{{sub}}}:{name}:{call.args_hash}", self.loop_window_ms
         )
-        if n > self.loop_threshold:
+        threshold = self.loop_thresholds.get(tool, self.loop_threshold)
+        if n > threshold:
             MCP_LOOP_TRIPS.labels(tool=tool).inc()
             raise LoopDetectedError(
                 f"Repeated identical call to {tool!r}: {n} times in the window "
-                f"(limit {self.loop_threshold})",
+                f"(limit {threshold})",
                 request_id=call.request_id,
                 data={"reason": "loop_detected", "tool": tool, "count": n},
                 retry_after=max(1, -(-ttl // 1000)),

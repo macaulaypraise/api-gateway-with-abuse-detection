@@ -68,3 +68,25 @@ def test_summarize_counts_sessions_and_first_action() -> None:
     assert "password_checks_reached" not in att  # not a login attack
     assert out["human"]["session_any_action_rate"] == 0.0
     assert out["probe"]["login_success_rate"] == 0.5
+
+
+def test_classify_mcp_errors() -> None:
+    def rpc(code: int, status: int, **data: str) -> Response:
+        error: dict = {"code": code, "message": "x"}
+        if data:
+            error["data"] = data
+        return _json(status, {"jsonrpc": "2.0", "id": 1, "error": error})
+
+    assert classify(rpc(-32000, 429, reason="loop_detected")) == (
+        Outcome.LOOP_DETECTED,
+        False,
+    )
+    assert classify(rpc(-32000, 429, reason="tool_quota")) == (
+        Outcome.TOOL_QUOTA,
+        False,
+    )
+    assert classify(rpc(-32020, 400, reason="name_differs")) == (
+        Outcome.MCP_MISMATCH,
+        False,
+    )
+    assert Outcome.LOOP_DETECTED in Outcome.BLOCKS

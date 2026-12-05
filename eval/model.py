@@ -28,6 +28,7 @@ class Event:
     method: str
     path: str
     json: dict[str, Any] | None = None
+    headers: dict[str, str] | None = None
 
 
 @dataclass
@@ -45,11 +46,13 @@ class Scenario:
         method: str,
         path: str,
         bodies: list[dict[str, Any] | None] | None = None,
+        headers: list[dict[str, str] | None] | None = None,
     ) -> None:
         self.sessions[session.id] = session
         for i, t in enumerate(times):
             body = bodies[i] if bodies is not None else None
-            self.events.append(Event(t, session.id, method, path, body))
+            hdrs = headers[i] if headers is not None else None
+            self.events.append(Event(t, session.id, method, path, body, hdrs))
 
     def merge(self, other: "Scenario") -> None:
         self.sessions.update(other.sessions)

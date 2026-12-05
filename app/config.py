@@ -55,7 +55,11 @@ class Settings(BaseSettings):
     mcp_tool_quota_default: int = 120
     mcp_tool_quotas: str = "{}"
     mcp_tool_quota_window_seconds: int = 60
-    mcp_loop_threshold: int = 5  # identical calls allowed per window
+    # Identical (tool, arguments) calls allowed per window. Per-tool JSON
+    # overrides the default: tight for costly tools, loose for cheap reads
+    # (Stage 3 run: one global value either misses loops or stops normal agents).
+    mcp_loop_threshold: int = 10
+    mcp_loop_thresholds: str = "{}"
     mcp_loop_window_seconds: int = 60
 
     # Proxies whose X-Forwarded-For is trusted (comma-separated IPs/CIDRs).

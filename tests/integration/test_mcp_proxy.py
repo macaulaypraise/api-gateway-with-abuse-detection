@@ -250,3 +250,37 @@ async def test_upstream_unreachable_is_502(gateway: httpx.AsyncClient) -> None:
     )
     assert resp.status_code == 502
     assert resp.json()["error"]["code"] == -32000
+
+
+async def test_per_tool_loop_threshold_overrides_default(
+    gateway: httpx.AsyncClient,
+) -> None:
+    s = get_settings()
+    saved = s.mcp_loop_thresholds
+    saved_quotas = s.mcp_tool_quotas
+    s.mcp_loop_thresholds = '{"generate_report": 2}'
+    s.mcp_tool_quotas = "{}"
+    try:
+        costly = [
+            (
+                await gateway.post(
+                    "/v1/mcp",
+                    json=call("generate_report", i, period="q1"),
+                    headers={**auth(), **mcp_headers("generate_report")},
+                )
+            ).status_code
+            for i in range(3)
+        ]
+        cheap = [
+            (
+                await gateway.post(
+                    "/v1/mcp", json=call(req_id=i), headers={**auth(), **mcp_headers()}
+                )
+            ).status_code
+            for i in range(3)
+        ]
+    finally:
+        s.mcp_loop_thresholds = saved
+        s.mcp_tool_quotas = saved_quotas
+    assert costly == [200, 200, 429]  # its own threshold: 2
+    assert cheap == [200, 200, 200]  # default threshold: 5

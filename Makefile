@@ -57,3 +57,6 @@ eval-overshoot:
 
 eval-stream:
 	poetry run python -m eval.stream_runs
+
+eval-mcp:
+	poetry run python -m eval.mcp_runs
