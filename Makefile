@@ -10,7 +10,12 @@ logs:
 check-infra:
 	docker compose exec redis redis-cli ping
 	docker compose exec postgres psql -U gateway_user -d gateway_db -c "SELECT 1"
-	curl http://localhost:8000/health
+	curl -fsS http://localhost:8000/health
+	@echo
+	curl -fsS http://localhost:8100/health
+	@echo
+	curl -fsS http://localhost:8200/health
+	@echo
 
 migrate:
 	docker compose exec app poetry run alembic upgrade head
