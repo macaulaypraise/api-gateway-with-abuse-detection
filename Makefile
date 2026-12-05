@@ -36,3 +36,10 @@ load-test-headless:
 		--run-time 60s \
 		--html tests/load/report.html \
 		--csv tests/load/results
+
+# ── v2 evaluation (local Redis/Postgres only — never Upstash) ──
+eval-baseline:
+	poetry run python -m eval.run_baseline
+
+record-human:
+	poetry run python -m eval.record_human --username $(user) --name $(name)

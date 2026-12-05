@@ -1,0 +1,95 @@
+# Evaluation harness
+
+Measures how the gateway treats known traffic: five adversary models, one
+control attack, a human population and legitimate login probes. Stage 0 runs
+it against v1 to set the baseline; later stages rerun it against v2.
+
+```bash
+make dev            # or your own local Redis + Postgres; never Upstash
+make eval-baseline  # writes eval/results/v1_baseline.{json,md}
+```
+
+Options: `poetry run python -m eval.run_baseline --help` (seed, jitter levels,
+population sizes, scenario subset, output name).
+
+## Method
+
+- **In-process.** Requests go through the real ASGI app (every middleware),
+  real Redis and real Postgres, via httpx's `ASGITransport`. No network.
+- **Simulated time.** All sessions of a scenario share one timeline. Before
+  each request the driver moves the app's `FakeClock` to the request's time.
+  A 30-minute campaign runs in seconds, and the same seed gives the same
+  result.
+- **Redis TTLs are compressed to match.** Redis expires keys on its own wall
+  clock, so the driver shifts every TTL by simulated minus real elapsed time
+  once per simulated second (`redis_time.py`). Without this, v1's 300 s
+  failure window would never expire and v1 would look stronger on slow
+  attacks than it is. Each result records the worst lag (`max_ttl_lag_s`);
+  it should stay at 0.
+- **One request at a time.** Detection is about the order and timing of
+  requests, not concurrency. Concurrency is measured separately (limiter
+  burst).
+- **Jitter model.** With σ = 0 the gateway sees scheduled times exactly. Real
+  networks add delay, so each run is repeated with |N(0, σ)| ms added per
+  request. That shows how sensitive a timing detector is to noise; it is a
+  model, not a measurement of any particular network.
+- **Every scenario includes the same humans and probes.** 40 authenticated
+  human sessions and 10 users logging in correctly about once a minute, so
+  false positives and collateral damage are measured under attack, not only
+  in isolation (H0).
+
+## Adversaries
+
+| Id | Model | Target |
+|---|---|---|
+| C0 | control: 5 IPs, 5 logins/s each, random usernames | `/auth/login` |
+| A1 | 20 scrapers, exact 1.0 s interval | `/gateway/proxy` |
+| A2 | 20 scrapers, Poisson gaps, mean 1.0 s | `/gateway/proxy` |
+| A3 | 20 scrapers replaying human timings | `/gateway/proxy` |
+| A4 | 1,000 logins from 100 IPs, 1,000 usernames, over 30 min | `/auth/login` |
+| A5 | 20 agents repeating one identical call, 0.5–3 s apart | `/gateway/proxy` |
+
+Scrapers and agents stay under v1's request limit (100 per 60 s) on purpose,
+so the results measure behavioural detection, not volume limiting. A5 has no
+MCP target yet; Stage 3 reruns it against the mock MCP server.
+
+## Humans
+
+`humans.py` has a synthetic timing model: log-normal think time (median 4 s),
+occasional bursts of quick follow-up requests, occasional long pauses. **These
+defaults are assumptions, not fitted values.** No verified public labelled
+dataset of human vs bot API traffic was found.
+
+Record your own sessions to replace them:
+
+```bash
+make dev
+make record-human user=<your username> name=s1
+```
+
+Recordings land in `eval/data/human/*.jsonl`. Once there are at least 20
+gaps, every run refits the model from them and A3 replays them. The result
+file names the timing source it used. If A3 replays the same distribution the
+humans are drawn from, no timing-only detector can separate the two. That is
+the point of A3.
+
+## Metrics
+
+- **Blocked**: attacker sessions that got a soft block, login stuffing block
+  or Bloom block. For A4 and C0, one session = one source IP.
+- **Throttled only**: sessions only ever delayed (v1 waits 2 s and still
+  serves the request).
+- **Any action**: blocked, throttled or rate limited.
+- **Guesses reaching password check**: login attempts that were evaluated
+  rather than refused. This is what a credential stuffer actually gets.
+- **Human FP**: human sessions that got any action, rate limiting included.
+- **Probe logins OK**: share of legitimate logins that succeeded.
+
+## Known limits
+
+- No network, TLS or proxy effects; the jitter model stands in for them.
+- The synthetic human model is a guess until recordings replace it, and even
+  then it is one person's behaviour.
+- Results describe the configured thresholds (in each result's `settings`),
+  not every possible tuning.
+- Real-clock limiter burst numbers depend on the machine.
