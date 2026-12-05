@@ -14,10 +14,7 @@ Writes eval/results/<name>.json (full numbers) and <name>.md (summary).
 import argparse
 import asyncio
 import json
-import platform
 import random
-import subprocess
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -31,20 +28,13 @@ from eval import limiter_burst  # noqa: E402
 from eval.adversaries import ADVERSARIES, login_probes  # noqa: E402
 from eval.driver import harness, run_scenario  # noqa: E402
 from eval.humans import human_population, timing_model  # noqa: E402
+from eval.meta import run_meta  # noqa: E402
 from eval.metrics import summarize  # noqa: E402
 from eval.model import Scenario  # noqa: E402
 
 RESULTS_DIR = Path(__file__).parent / "results"
 POPULATION_DURATION_S = 1800.0
-
-
-def _git(*args: str) -> str:
-    try:
-        return subprocess.run(
-            ["git", *args], capture_output=True, text=True, check=True
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
+LAG_WARN_S = 1.0
 
 
 def build_scenario(name: str, seed: int, humans: int, probes: int) -> Scenario:
@@ -191,6 +181,12 @@ async def main(args: argparse.Namespace) -> None:
                 res = await run_scenario(h, sc, jitter_ms=jitter, seed=args.seed)
                 summary = summarize(res)
                 scenario_results.append(summary)
+                if summary["max_ttl_lag_s"] > LAG_WARN_S:
+                    print(
+                        f"WARNING: {name} fell {summary['max_ttl_lag_s']}s behind "
+                        "simulated time; TTL-based results may be off. Use a faster "
+                        "machine or fewer humans."
+                    )
                 a = summary["roles"].get("attacker", {})
                 print(
                     f"[jitter={jitter:g}ms] {name}: {summary['requests']} req in "
@@ -205,14 +201,7 @@ async def main(args: argparse.Namespace) -> None:
 
     data = {
         "meta": {
-            "title": args.title,
-            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-            "git_commit": _git("rev-parse", "--short", "HEAD"),
-            "git_dirty": bool(_git("status", "--porcelain")),
-            "python": platform.python_version(),
-            "platform": platform.platform(),
-            "machine": platform.processor() or platform.machine(),
-            "redis_version": redis_version,
+            **run_meta(args.title, redis_version),
             "seed": args.seed,
             "jitter_ms": jitters,
             "humans": args.humans,
