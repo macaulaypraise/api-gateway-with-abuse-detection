@@ -37,6 +37,15 @@ class Settings(BaseSettings):
     budget_window_seconds: int = 3600
     budget_default_limit_tokens: int = 100_000
     budget_lease_ttl_seconds: float = 120.0
+    budget_default_output_tokens: int = 256  # when the client sets no max_tokens
+    budget_ceiling_grace_tokens: int = 0
+    budget_stream_cut_enabled: bool = True  # off only to measure its effect
+    budget_tokenizer: str = "tiktoken"  # tiktoken | chars | words (mock only)
+
+    # LLM upstream (v2). Compose points this at the mock LLM.
+    llm_upstream_url: str = "http://localhost:8100"
+    llm_upstream_api_key: str = ""
+    llm_upstream_read_timeout_seconds: float = 60.0
 
     # Proxies whose X-Forwarded-For is trusted (comma-separated IPs/CIDRs).
     # Empty = trust none, i.e. use the socket peer (v1 behaviour).

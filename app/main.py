@@ -20,6 +20,7 @@ from app.core.exceptions import (
 from app.core.logging import configure_logging
 from app.core.metrics import record_pool_stats
 from app.core.redis_client import close_redis_client, create_redis_client
+from app.core.upstream import create_upstream_client
 from app.dependencies import get_settings_dep
 from app.middleware.abuse_detector import AbuseDetectorMiddleware
 from app.middleware.auth import AuthMiddleware
@@ -27,7 +28,7 @@ from app.middleware.bloom_filter import BloomFilterMiddleware
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_id import RequestIDMiddleware
 from app.middleware.shadow_mode import ShadowModeMiddleware
-from app.routers import admin, auth, gateway
+from app.routers import admin, auth, gateway, proxy
 from app.services.bloom_filter import BloomFilterService
 from app.workers.bloom_sync import bloom_sync_worker
 
@@ -45,6 +46,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         app.state.clock = REAL_CLOCK
 
     app.state.redis = await create_redis_client()
+
+    # Shared LLM upstream client, unless a test already installed one.
+    owns_upstream = getattr(app.state, "upstream", None) is None
+    if owns_upstream:
+        app.state.upstream = create_upstream_client(get_settings())
 
     # Initial Bloom filter load
     app.state.bloom = BloomFilterService(app.state.redis)
@@ -66,6 +72,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     except asyncio.CancelledError:
         logger.info("Bloom sync worker stopped cleanly")
 
+    if owns_upstream:
+        await app.state.upstream.aclose()
+        app.state.upstream = None
     await close_redis_client(app.state.redis)
     logger.info("Application shutdown")
 
@@ -107,6 +116,7 @@ app.add_middleware(RequestIDMiddleware)
 app.include_router(auth.router)
 app.include_router(gateway.router)
 app.include_router(admin.router)
+app.include_router(proxy.router)
 
 
 @app.get("/health")

@@ -78,6 +78,30 @@ BUDGET_LATE_SETTLES = Counter(
     labelnames=["meter"],
 )
 
+BUDGET_COARSE_ESTIMATES = Counter(
+    "budget_coarse_estimates_total",
+    "Reservations whose estimate is known to be weak (images, char fallback)",
+    labelnames=["tokenizer"],
+)
+
+# ── v2 streaming proxy ────────────────────────────────────────────────────────
+STREAM_SETTLEMENTS = Counter(
+    "stream_settlements_total",
+    "Proxied LLM responses settled, by how they ended",
+    labelnames=["outcome", "estimated"],
+)
+
+STREAM_CUTS = Counter(
+    "stream_cuts_total",
+    "Streams cut because output reached the lease's output allowance",
+)
+
+UPSTREAM_ERRORS = Counter(
+    "upstream_errors_total",
+    "LLM upstream failures before a stream started",
+    labelnames=["phase"],
+)
+
 
 def record_pool_stats(engine: Engine) -> None:
     """Call from /health — updates gauges with current pool state."""
