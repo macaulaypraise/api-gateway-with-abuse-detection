@@ -1,0 +1,112 @@
+# .github/workflows/eval.yml
+#
+# Manual reruns of the simulated-time evaluations on a clean runner, so
+# anyone can reproduce the committed result files. Results are uploaded as
+# an artifact, never committed by CI.
+#
+# Not here, on purpose: latency (G4) and other real-clock measurements.
+# Shared runners have noisy neighbours, so those run locally on a named
+# machine. The limiter-burst section of the baseline is real-clock too;
+# treat its CI numbers as indicative only.
+name: Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Which evaluation to run"
+        type: choice
+        default: detection
+        options: [detection, baseline, mcp, overshoot, stream, all]
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      suites: ${{ steps.pick.outputs.suites }}
+    steps:
+      - id: pick
+        run: |
+          if [ "${{ inputs.suite }}" = "all" ]; then
+            echo 'suites=["detection","baseline","mcp","overshoot","stream"]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'suites=["${{ inputs.suite }}"]' >> "$GITHUB_OUTPUT"
+          fi
+
+  eval:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.plan.outputs.suites) }}
+
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: gateway_user
+          POSTGRES_PASSWORD: gateway_pass
+          POSTGRES_DB: gateway_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gateway_user -d gateway_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://gateway_user:gateway_pass@localhost:5432/gateway_test
+      TEST_REDIS_URL: redis://localhost:6379/1
+      EVAL_REDIS_URL: redis://localhost:6379/2
+      SECRET_KEY: "eval-only-secret"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        run: |
+          curl -sSL https://install.python-poetry.org | python3 -
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Install dependencies
+        run: poetry install --no-interaction
+
+      - name: Run ${{ matrix.suite }}
+        run: |
+          case "${{ matrix.suite }}" in
+            detection) poetry run python -m eval.detection ;;
+            baseline)  poetry run python -m eval.run_baseline ;;
+            mcp)       poetry run python -m eval.mcp_runs ;;
+            overshoot) poetry run python -m eval.overshoot ;;
+            stream)    poetry run python -m eval.stream_runs ;;
+          esac
+
+      - name: Record runner
+        if: always()
+        run: |
+          { echo "suite: ${{ matrix.suite }}"; echo "commit: $GITHUB_SHA";
+            nproc; grep -m1 "model name" /proc/cpuinfo || true; } > eval/results/RUNNER.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-${{ matrix.suite }}-${{ github.sha }}
+          path: eval/results/
+          retention-days: 30
