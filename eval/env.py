@@ -26,4 +26,7 @@ def bootstrap_env() -> dict[str, str]:
     # The harness sends X-Forwarded-For per simulated client.
     os.environ["TRUSTED_PROXIES"] = EVAL_TRUSTED_PROXY
     os.environ.setdefault("SECRET_KEY", "eval-only-secret")
+    # Never call the real Pwned Passwords API; the harness installs an
+    # offline checker that recognises eval/breach.py's leaked passwords.
+    os.environ["BREACH_CHECK_ENABLED"] = "false"
     return {"database_url": database_url, "redis_url": redis_url}

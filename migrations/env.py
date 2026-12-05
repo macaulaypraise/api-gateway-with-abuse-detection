@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.config import get_settings
 from app.core.database import Base
-from app.models import user  # noqa: F401 - ensures model is registered
+from app.models import rule_version, user  # noqa: F401 - ensures models are registered
 
 config = context.config
 settings = get_settings()

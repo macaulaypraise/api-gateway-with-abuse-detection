@@ -33,6 +33,18 @@ class Settings(BaseSettings):
     scraping_entropy_threshold: float = 0.5
     scraping_sample_size: int = 20
 
+    # v2 detection (Stage 4). "v1" keeps the entropy detector for comparison;
+    # the eval baseline forces it. Score weights, thresholds and modes live in
+    # the versioned rule set, not here.
+    abuse_engine: str = "v2"  # v1 | v2
+    # v1's per-IP / per-username failure check on /auth/login. The per-username
+    # half lets an attacker lock a victim out by failing on purpose.
+    legacy_login_check: bool = True
+    rules_poll_interval_seconds: float = 2.0
+    breach_check_enabled: bool = True
+    breach_check_url: str = "https://api.pwnedpasswords.com/range/"
+    breach_check_timeout_seconds: float = 0.5
+
     # Leased budgets (v2). Policies per subject come later; these are defaults.
     budget_window_seconds: int = 3600
     budget_default_limit_tokens: int = 100_000

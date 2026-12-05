@@ -77,6 +77,8 @@ def settings_snapshot() -> dict[str, Any]:
         "scraping_sample_size",
         "shadow_mode_enabled",
         "trusted_proxies",
+        "abuse_engine",
+        "legacy_login_check",
     ]
     return {k: getattr(s, k) for k in keys}
 
@@ -172,6 +174,9 @@ async def main(args: argparse.Namespace) -> None:
     jitters = [float(j) for j in args.jitter_ms.split(",")]
     probe_names = [f"probe_{i}" for i in range(args.probes)]
     model = timing_model()
+    # The baseline measures v1 as shipped, whatever this tree defaults to.
+    get_settings().abuse_engine = "v1"
+    get_settings().legacy_login_check = True
 
     scenario_results: list[dict[str, Any]] = []
     async with harness(probe_names) as h:

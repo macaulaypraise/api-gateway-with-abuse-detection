@@ -1,5 +1,7 @@
 import os
+from collections.abc import Iterator
 
+import pytest
 import pytest_asyncio
 from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -16,6 +18,10 @@ os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["REDIS_URL"] = TEST_REDIS_URL
 os.environ["APP_ENV"] = "test"
 os.environ["SHADOW_MODE_ENABLED"] = os.environ.get("SHADOW_MODE_ENABLED", "false")
+# Existing tests pin v1 behaviour; v2 tests switch engines with the
+# ``abuse_v2`` fixture. Never call the real Pwned Passwords API from tests.
+os.environ.setdefault("ABUSE_ENGINE", "v1")
+os.environ["BREACH_CHECK_ENABLED"] = "false"
 
 # ── 3. Clear settings cache so it rebuilds with the test values ───────────────
 from app.config import get_settings
@@ -86,7 +92,9 @@ async def reset_database(setup_test_schema):
     Fast truncation keeps tests isolated without the overhead of schema rebuilding.
     """
     async with test_engine.begin() as conn:
-        await conn.execute(text("TRUNCATE TABLE users RESTART IDENTITY CASCADE"))
+        await conn.execute(
+            text("TRUNCATE TABLE users, rule_versions RESTART IDENTITY CASCADE")
+        )
     yield
 
 
@@ -159,3 +167,13 @@ async def admin_token(client: AsyncClient, db_session: AsyncSession) -> str:
         },
     )
     return response.json()["access_token"]
+
+
+@pytest.fixture
+def abuse_v2() -> Iterator[None]:
+    """Run a test with the v2 abuse engine (score + rules) and no legacy check."""
+    s = get_settings()
+    saved = (s.abuse_engine, s.legacy_login_check)
+    s.abuse_engine, s.legacy_login_check = "v2", False
+    yield
+    s.abuse_engine, s.legacy_login_check = saved

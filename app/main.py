@@ -3,6 +3,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Any, cast
 
+import httpx
 import structlog
 from fastapi import Depends, FastAPI
 from fastapi import Request as FastAPIRequest
@@ -12,7 +13,7 @@ from sqlalchemy.pool import QueuePool
 
 from app.config import Settings, get_settings
 from app.core.clock import REAL_CLOCK
-from app.core.database import engine
+from app.core.database import AsyncSessionFactory, engine
 from app.core.exceptions import (
     AbuseDetectedError,
     McpError,
@@ -31,7 +32,10 @@ from app.middleware.request_id import RequestIDMiddleware
 from app.middleware.shadow_mode import ShadowModeMiddleware
 from app.routers import admin, auth, gateway, mcp_proxy, proxy
 from app.services.bloom_filter import BloomFilterService
+from app.services.breach_check import NullChecker, PwnedPasswordsChecker
+from app.services.rules import RuleStore
 from app.workers.bloom_sync import bloom_sync_worker
+from app.workers.rules_watcher import refresh_rules, rules_watcher
 
 settings = get_settings()
 
@@ -65,11 +69,47 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         bloom_sync_worker(app.state.redis),
         name="bloom_sync_worker",
     )
+
+    # Breached-password signal (fails open; tests and eval install their own)
+    owns_breach_client = None
+    if getattr(app.state, "breach_checker", None) is None:
+        cfg = get_settings()
+        if cfg.breach_check_enabled:
+            owns_breach_client = httpx.AsyncClient(
+                headers={"User-Agent": "agad-gateway"}
+            )
+            app.state.breach_checker = PwnedPasswordsChecker(
+                owns_breach_client,
+                timeout_s=cfg.breach_check_timeout_seconds,
+                base_url=cfg.breach_check_url,
+            )
+        else:
+            app.state.breach_checker = NullChecker()
+
+    # Versioned rules: restore the pointer if Redis lost it, load a snapshot,
+    # then keep it fresh. A failure here leaves the built-in defaults active.
+    app.state.rule_store = RuleStore(app.state.redis, AsyncSessionFactory)
+    try:
+        await app.state.rule_store.restore_pointer()
+    except Exception as exc:
+        logger.error("rules_restore_failed", error=str(exc))
+    await refresh_rules(app.state, app.state.rule_store)
+    rules_task = asyncio.create_task(
+        rules_watcher(app.state, app.state.rule_store), name="rules_watcher"
+    )
     logger.info("Application started")
 
     yield
 
     # ── Shutdown ──────────────────────────────────────────────
+    rules_task.cancel()
+    try:
+        await rules_task
+    except asyncio.CancelledError:
+        pass
+    if owns_breach_client is not None:
+        await owns_breach_client.aclose()
+        app.state.breach_checker = None
     sync_task.cancel()
     try:
         await sync_task

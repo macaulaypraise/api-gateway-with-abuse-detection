@@ -16,7 +16,6 @@ those, not FastAPI's {"detail": ...}.
 """
 
 import json
-from functools import cache
 from typing import Any
 
 import httpx
@@ -25,10 +24,17 @@ from fastapi import APIRouter, Request
 from fastapi.responses import Response
 
 from app.config import get_settings
-from app.core.exceptions import McpError, McpParseError, McpUpstreamError
-from app.core.metrics import MCP_REQUESTS
+from app.core.exceptions import (
+    LoopDetectedError,
+    McpError,
+    McpParseError,
+    McpUpstreamError,
+    ToolQuotaExceededError,
+)
+from app.core.metrics import MCP_REQUESTS, RULE_ACTIONS, RULE_COUNT_MODE_HITS
 from app.core.streaming import SettlingStreamingResponse
 from app.services.mcp_policy import McpPolicy, parse_call
+from app.services.rules import Mode, current_rules
 
 logger = structlog.get_logger()
 router = APIRouter(prefix="/v1/mcp", tags=["mcp-proxy"])
@@ -37,26 +43,20 @@ _FORWARD = {"accept", "content-type", "user-agent", "mcp-protocol-version"}
 _FORWARD_PREFIXES = ("mcp-method", "mcp-name", "mcp-param-", "x-mock-")
 
 
-@cache
-def _per_tool(raw: str) -> dict[str, int]:
-    """Parse a {"tool": int} JSON setting (MCP_TOOL_QUOTAS, MCP_LOOP_THRESHOLDS)."""
-    parsed = json.loads(raw or "{}")
-    if not isinstance(parsed, dict):
-        raise ValueError("per-tool settings must be a JSON object")
-    return {str(k): int(v) for k, v in parsed.items()}
-
-
-def _policy(request: Request) -> McpPolicy:
-    s = get_settings()
-    return McpPolicy(
+def _policy(request: Request) -> tuple[McpPolicy, Mode]:
+    """MCP limits come from the active rule set (built-in defaults: settings)."""
+    settings = get_settings()
+    rule = current_rules(request.app.state, settings).mcp
+    policy = McpPolicy(
         request.app.state.redis,
-        tool_quotas=_per_tool(s.mcp_tool_quotas),
-        default_quota=s.mcp_tool_quota_default,
-        quota_window_s=s.mcp_tool_quota_window_seconds,
-        loop_threshold=s.mcp_loop_threshold,
-        loop_window_s=s.mcp_loop_window_seconds,
-        loop_thresholds=_per_tool(s.mcp_loop_thresholds),
+        tool_quotas=rule.tool_quotas,
+        default_quota=rule.tool_quota_default,
+        quota_window_s=rule.quota_window_s,
+        loop_threshold=rule.loop_threshold,
+        loop_window_s=rule.loop_window_s,
+        loop_thresholds=rule.loop_thresholds,
     )
+    return policy, rule.mode
 
 
 def _forward_headers(request: Request) -> dict[str, str]:
@@ -80,9 +80,19 @@ async def proxy_mcp(request: Request) -> Response:
         raise McpParseError("Body is not valid JSON") from None
 
     try:
+        # Header/body consistency is protocol validity, not a tunable rule:
+        # it is enforced in every mode.
         call = parse_call(request.headers, body)
         subject = str(getattr(request.state, "client_id", "anonymous"))
-        await _policy(request).enforce(subject, call)
+        policy, mode = _policy(request)
+        try:
+            await policy.enforce(subject, call)
+        except (LoopDetectedError, ToolQuotaExceededError) as exc:
+            reason = str(exc.data.get("reason", type(exc).__name__))
+            RULE_ACTIONS.labels(rule="mcp", action=reason, mode=mode.value).inc()
+            if mode is not Mode.COUNT:
+                raise
+            RULE_COUNT_MODE_HITS.labels(rule="mcp", action=reason).inc()
     except McpError as exc:
         MCP_REQUESTS.labels(
             method=str(body.get("method", "?")) if isinstance(body, dict) else "?",

@@ -6,6 +6,7 @@ from app.config import get_settings
 from app.core.clock import clock_from
 from app.core.metrics import ABUSE_DETECTIONS
 from app.core.redis_client import is_shadow_mode_enabled
+from app.middleware.abuse_score import score_dispatch
 from app.services.abuse_detector import AbuseDetector
 from app.services.graduated_response import (
     SOFT_BLOCK_TTL,
@@ -34,6 +35,9 @@ class AbuseDetectorMiddleware(BaseHTTPMiddleware):
     async def dispatch(
         self, request: Request, call_next: RequestResponseEndpoint
     ) -> Response:
+        if settings.abuse_engine == "v2":
+            return await score_dispatch(request, call_next)
+
         redis = request.app.state.redis
         client_id = getattr(request.state, "client_id", "anonymous")
         client_ip = getattr(request.state, "client_ip", "unknown")

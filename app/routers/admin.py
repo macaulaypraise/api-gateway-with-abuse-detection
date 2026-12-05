@@ -1,11 +1,21 @@
 from typing import Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from redis.asyncio import Redis
 
+from app.config import get_settings
+from app.core.metrics import RULE_COUNT_MODE_HITS
 from app.dependencies import get_redis, require_admin
 from app.services.bloom_filter import BloomFilterService
 from app.services.graduated_response import GraduatedResponseService
+from app.services.rules import (
+    RuleError,
+    RuleSet,
+    RuleStore,
+    Snapshot,
+    current_rules,
+    install_snapshot,
+)
 from app.services.shadow_logger import ShadowLogger
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -107,3 +117,66 @@ async def set_shadow_mode(
     """Toggle shadow mode at runtime without redeployment."""
     await redis.set("config:shadow_mode_enabled", str(enabled).lower())
     return {"shadow_mode_enabled": enabled}
+
+
+# ── Versioned rules (v2) ─────────────────────────────────────────────────────
+
+
+def _rule_store(request: Request) -> RuleStore:
+    store: RuleStore = request.app.state.rule_store
+    return store
+
+
+@router.get("/rules")
+async def get_rules(
+    request: Request,
+    _: str = Depends(require_admin),
+) -> dict[str, Any]:
+    """The rule set this process applies, and recent versions."""
+    snap: Snapshot | None = getattr(request.app.state, "rules", None)
+    version = snap.version if snap is not None else 0
+    rules = current_rules(request.app.state, get_settings())
+    return {
+        "active_version": version,
+        "rules": rules.model_dump(mode="json"),
+        "history": await _rule_store(request).history(),
+    }
+
+
+@router.post("/rules", status_code=201)
+async def publish_rules(
+    rules: RuleSet,
+    request: Request,
+    admin: str = Depends(require_admin),
+) -> dict[str, Any]:
+    """Validate and store a rule set as a new, inactive version."""
+    version = await _rule_store(request).publish(rules, author=admin)
+    return {"version": version, "active": False}
+
+
+@router.post("/rules/{version}/activate")
+async def activate_rules(
+    version: int,
+    request: Request,
+    _: str = Depends(require_admin),
+) -> dict[str, Any]:
+    """Point every process at ``version``. This process switches now; others
+    within one watcher interval."""
+    try:
+        snapshot = await _rule_store(request).activate(version)
+    except RuleError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    install_snapshot(request.app.state, snapshot)
+    return {"active_version": version}
+
+
+@router.get("/rules/count-stats")
+async def rule_count_stats(_: str = Depends(require_admin)) -> dict[str, Any]:
+    """Would-be actions per rule while in count mode (this process, since start)."""
+    stats: dict[str, dict[str, float]] = {}
+    for metric in RULE_COUNT_MODE_HITS.collect():
+        for sample in metric.samples:
+            if sample.name.endswith("_total"):
+                rule, action = sample.labels["rule"], sample.labels["action"]
+                stats.setdefault(rule, {})[action] = sample.value
+    return {"count_mode_hits": stats}

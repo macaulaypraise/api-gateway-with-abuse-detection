@@ -128,6 +128,37 @@ MCP_LOOP_TRIPS = Counter(
 )
 
 
+# ── v2 abuse score and rules ──────────────────────────────────────────────────
+ABUSE_SCORE = Histogram(
+    "abuse_score",
+    "v2 abuse score per scored request",
+    buckets=[0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+)
+
+RULE_ACTIONS = Counter(
+    "rule_actions_total",
+    "Actions decided by a rule, enforced or only counted",
+    labelnames=["rule", "action", "mode"],  # mode: count/enforce
+)
+
+RULE_COUNT_MODE_HITS = Counter(
+    "rule_count_mode_hits_total",
+    "Would-be actions not enforced because the rule (or shadow mode) is in count mode",
+    labelnames=["rule", "action"],
+)
+
+RULES_ACTIVE_VERSION = Gauge(
+    "rules_active_version",
+    "Version of the rule set this process is applying (0 = built-in defaults)",
+)
+
+BREACH_CHECKS = Counter(
+    "breach_checks_total",
+    "Breached-password lookups on failed logins",
+    labelnames=["result"],  # hit/miss/error
+)
+
+
 def record_pool_stats(engine: Engine) -> None:
     """Call from /health — updates gauges with current pool state."""
     pool = cast(QueuePool, engine.pool)

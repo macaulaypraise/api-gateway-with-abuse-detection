@@ -11,6 +11,7 @@ from prometheus_client import REGISTRY
 from app.config import get_settings
 from app.core.security import create_access_token
 from app.main import app
+from app.services.rules import McpRule, Mode, RuleSet, install_snapshot
 from mocks.mock_mcp import app as mock_mcp
 
 V_NEW = "2026-07-28"
@@ -284,3 +285,49 @@ async def test_per_tool_loop_threshold_overrides_default(
         s.mcp_tool_quotas = saved_quotas
     assert costly == [200, 200, 429]  # its own threshold: 2
     assert cheap == [200, 200, 200]  # default threshold: 5
+
+
+async def test_mcp_limits_come_from_the_active_rule_set(
+    gateway: httpx.AsyncClient,
+) -> None:
+    store = app.state.rule_store
+    rules = RuleSet(mcp=McpRule(loop_threshold=2, tool_quota_default=1000))
+    install_snapshot(app.state, await store.activate(await store.publish(rules, "t")))
+    codes = [
+        (
+            await gateway.post(
+                "/v1/mcp", json=call(), headers={**auth(), **mcp_headers()}
+            )
+        ).status_code
+        for _ in range(3)
+    ]
+    assert codes == [200, 200, 429]  # rule says 2, settings say 5
+
+
+async def test_mcp_count_mode_counts_but_never_stops(
+    gateway: httpx.AsyncClient,
+) -> None:
+    store = app.state.rule_store
+    rules = RuleSet(
+        mcp=McpRule(mode=Mode.COUNT, loop_threshold=1, tool_quota_default=1)
+    )
+    install_snapshot(app.state, await store.activate(await store.publish(rules, "t")))
+    before = metric("rule_count_mode_hits_total", rule="mcp", action="loop_detected")
+    codes = {
+        (
+            await gateway.post(
+                "/v1/mcp", json=call(), headers={**auth(), **mcp_headers()}
+            )
+        ).status_code
+        for _ in range(5)
+    }
+    assert codes == {200}
+    assert (
+        metric("rule_count_mode_hits_total", rule="mcp", action="loop_detected")
+        == before + 4
+    )
+    # Protocol validity is not a rule: a mismatch is still refused
+    resp = await gateway.post(
+        "/v1/mcp", json=call("generate_report"), headers={**auth(), **mcp_headers()}
+    )
+    assert resp.status_code == 400

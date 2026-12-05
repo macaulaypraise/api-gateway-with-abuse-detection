@@ -20,6 +20,8 @@ from app.schemas.auth import (
     UserResponse,
 )
 from app.services.abuse_detector import AbuseDetector
+from app.services.breach_check import BreachChecker, NullChecker
+from app.services.signals import SignalStore, subject_for
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 settings = get_settings()
@@ -60,20 +62,23 @@ async def login(
     redis: Redis = Depends(get_redis),
 ) -> TokenResponse:
     client_ip = get_client_ip(request)
-    detector = AbuseDetector(redis, clock_from(request.app))
+    clock = clock_from(request.app)
+    detector = AbuseDetector(redis, clock)
+    legacy = settings.abuse_engine == "v1" or settings.legacy_login_check
 
-    # Check credential stuffing before attempting auth
-    is_stuffing, reason = await detector.is_credential_stuffing(
-        ip=client_ip,
-        username=payload.username,
-        ip_threshold=settings.auth_failure_ip_threshold,
-        user_threshold=settings.auth_failure_user_threshold,
-    )
-    if is_stuffing:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Too many failed attempts",
+    # v1: check credential stuffing before attempting auth
+    if legacy:
+        is_stuffing, _ = await detector.is_credential_stuffing(
+            ip=client_ip,
+            username=payload.username,
+            ip_threshold=settings.auth_failure_ip_threshold,
+            user_threshold=settings.auth_failure_user_threshold,
         )
+        if is_stuffing:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Too many failed attempts",
+            )
 
     # 1. Fast Checkout: Quick DB Transaction to fetch the user (5ms).
     # The session automatically closes as soon as this block exits.
@@ -83,11 +88,22 @@ async def login(
 
     # 2. Do the heavy CPU math with NO Postgres connections checked out!
     if not user or not await verify_password(payload.password, user.hashed_password):
-        await detector.record_auth_failure(
-            ip=client_ip,
-            username=payload.username,
-            window_seconds=settings.auth_failure_window_seconds,
-        )
+        if legacy:
+            await detector.record_auth_failure(
+                ip=client_ip,
+                username=payload.username,
+                window_seconds=settings.auth_failure_window_seconds,
+            )
+        if settings.abuse_engine == "v2":
+            # Only failed logins are checked: no outbound call, no added
+            # latency and no password leaves the process on success.
+            checker: BreachChecker = (
+                getattr(request.app.state, "breach_checker", None) or NullChecker()
+            )
+            breached = await checker.is_breached(payload.password)
+            await SignalStore(redis, clock).record_login_failure(
+                subject_for(None, client_ip), payload.username, breached
+            )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials",

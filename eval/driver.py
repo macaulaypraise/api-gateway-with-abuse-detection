@@ -33,7 +33,9 @@ from app.core.database import AsyncSessionFactory, Base, engine
 from app.core.security import create_access_token
 from app.main import app
 from app.models.user import User, UserRole
+from app.services.breach_check import PrefixChecker
 from eval.adversaries import PROBE_PASSWORD
+from eval.breach import LEAKED_PREFIX
 from eval.model import Event, Role, Scenario
 from eval.redis_time import TtlShifter
 
@@ -133,7 +135,9 @@ class Harness:
 async def _prepare_database(probe_usernames: list[str]) -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        await conn.execute(text("TRUNCATE TABLE users RESTART IDENTITY CASCADE"))
+        await conn.execute(
+            text("TRUNCATE TABLE users, rule_versions RESTART IDENTITY CASCADE")
+        )
     # Cheap hash (rounds=4): eval-only users, keeps login probes fast.
     hashed = bcrypt.hashpw(PROBE_PASSWORD.encode(), bcrypt.gensalt(rounds=4)).decode()
     async with AsyncSessionFactory() as db:
@@ -155,6 +159,7 @@ async def harness(probe_usernames: list[str]) -> AsyncIterator[Harness]:
     clock = FakeClock(start=SIM_EPOCH, advance_on_sleep=False)
     previous_clock = getattr(app.state, "clock", None)
     app.state.clock = clock
+    app.state.breach_checker = PrefixChecker(LEAKED_PREFIX)
     await _prepare_database(probe_usernames)
     try:
         # Drive the raw app, not manager.app: asgi-lifespan 2.1 shares one
@@ -171,6 +176,7 @@ async def harness(probe_usernames: list[str]) -> AsyncIterator[Harness]:
                 yield Harness(client=client, redis=app.state.redis, clock=clock)
     finally:
         app.state.clock = previous_clock
+        app.state.breach_checker = None
 
 
 def _jittered(events: list[Event], jitter_ms: float, rng: random.Random) -> list[Event]:
