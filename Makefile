@@ -54,3 +54,6 @@ record-human:
 
 eval-overshoot:
 	poetry run python -m eval.overshoot
+
+eval-stream:
+	poetry run python -m eval.stream_runs

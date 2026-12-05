@@ -160,3 +160,15 @@ async def test_non_stream_returns_usage(llm: AsyncClient) -> None:
 async def test_health(llm: AsyncClient) -> None:
     resp = await llm.get("/health")
     assert resp.json()["service"] == "mock-llm"
+
+
+async def test_tokens_per_chunk_groups_output(llm: AsyncClient) -> None:
+    resp = await llm.post(
+        "/v1/chat/completions",
+        json={**BODY, "max_tokens": 10},
+        headers={"X-Mock-Tokens-Per-Chunk": "4"},
+    )
+    events = parse_sse(resp.text)
+    assert content_chunks(events) == 3  # 4 + 4 + 2
+    usage = usage_of(events)
+    assert usage is not None and usage["completion_tokens"] == 10

@@ -20,6 +20,8 @@ Behaviour is selected per request, by header or query parameter
                            Lets tests make the gateway's estimate deliberately
                            too low or too high.
     X-Mock-Token-Delay-Ms  delay between chunks (default 0)
+    X-Mock-Tokens-Per-Chunk  tokens per content chunk (default 1); fewer, larger
+                           chunks for long load runs
 
 Run:  uvicorn mocks.mock_llm.app:app --port 8100
 """
@@ -112,22 +114,25 @@ async def _stream(
     token_delay_s: float,
     stall_s: float,
     first_byte_delay_s: float,
+    tokens_per_chunk: int = 1,
 ) -> AsyncIterator[str]:
     completion_id = f"chatcmpl-{uuid.uuid4().hex[:12]}"
     halfway = output_tokens // 2
+    step = max(1, tokens_per_chunk)
 
     if mode is Mode.SLOW_FIRST_BYTE:
         await sleep(first_byte_delay_s)
 
-    for i in range(output_tokens):
-        if i == halfway and mode is Mode.STALL:
+    for i in range(0, output_tokens, step):
+        if i <= halfway < i + step and mode is Mode.STALL:
             await sleep(stall_s)
-        if i == halfway and mode is Mode.DROP:
+        if i <= halfway < i + step and mode is Mode.DROP:
             raise MockStreamDropped(f"dropped after {i} tokens")
+        n = min(step, output_tokens - i)
         yield _chunk(
             completion_id,
             model,
-            {"choices": [{"index": 0, "delta": {"content": TOKEN_TEXT}}]},
+            {"choices": [{"index": 0, "delta": {"content": TOKEN_TEXT * n}}]},
         )
         if token_delay_s:
             await sleep(token_delay_s)
@@ -209,6 +214,9 @@ async def chat_completions(body: ChatRequest, request: Request) -> Response:
         / 1000,
         stall_s=_float_option(
             request, "X-Mock-Stall-Seconds", "stall_seconds", DEFAULT_STALL_SECONDS
+        ),
+        tokens_per_chunk=_int_option(
+            request, "X-Mock-Tokens-Per-Chunk", "tokens_per_chunk", 1
         ),
         first_byte_delay_s=_int_option(
             request,

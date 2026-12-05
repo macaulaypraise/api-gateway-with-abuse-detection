@@ -20,7 +20,9 @@ def run_meta(title: str, redis_version: str) -> dict[str, Any]:
         "title": title,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_commit": git("rev-parse", "--short", "HEAD"),
-        "git_dirty": bool(git("status", "--porcelain")),
+        # Result files are always written before they are committed, so they
+        # must not mark the run as dirty; any other change does.
+        "git_dirty": bool(git("status", "--porcelain", "--", ".", ":!eval/results")),
         "python": platform.python_version(),
         "platform": platform.platform(),
         "machine": platform.processor() or platform.machine(),

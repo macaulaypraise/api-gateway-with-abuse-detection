@@ -93,3 +93,28 @@ the point of A3.
 - Results describe the configured thresholds (in each result's `settings`),
   not every possible tuning.
 - Real-clock limiter burst numbers depend on the machine.
+
+## Stage 2 runs (`make eval-stream`)
+
+`eval/stream_runs.py` drives the full gateway in-process, with the mock LLM
+behind a streaming transport (`mocks/streaming_transport.py`; httpx's own
+ASGI transport buffers whole responses, so stalls and drops could not be
+tested through it). Ledger time is Redis TIME, as in production. The request
+limiter and the v1 timing check are raised out of reach for these runs: they
+measure the budget path only.
+
+- **Disconnects** (`stream_disconnects.{json,md}`): 1,000 requests from 20
+  users, 50 in flight; clients leave mid-stream, during an upstream stall or
+  before the first byte (`eval/asgi_driver.py` delivers `http.disconnect`
+  like uvicorn). Pass = no `reserved` left, no live leases, and no lease
+  reclaimed by TTL during the run.
+- **Overshoot with the stream cut** (`stream_overshoot.{json,md}`): clients
+  send no `max_tokens`, so each lease covers the 256-token default while
+  output is 50–1,000 tokens; cut on vs off at 10, 50 and 200 callers. The mock
+  sends 8 tokens per chunk in this run: at one token per event, relaying
+  through six `BaseHTTPMiddleware` layers made c=200 take tens of minutes
+  (profiled: about two thirds of CPU in Starlette's per-chunk relay). The
+  cut's granularity is therefore 8 tokens here.
+
+Result metadata ignores `eval/results/` when deciding whether the tree is
+dirty, because results are always written before they are committed.
