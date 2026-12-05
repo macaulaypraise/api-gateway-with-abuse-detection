@@ -60,3 +60,6 @@ eval-stream:
 
 eval-mcp:
 	poetry run python -m eval.mcp_runs
+
+eval-detection:
+	poetry run python -m eval.detection

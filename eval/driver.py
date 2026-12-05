@@ -34,6 +34,7 @@ from app.core.security import create_access_token
 from app.main import app
 from app.models.user import User, UserRole
 from app.services.breach_check import PrefixChecker
+from app.services.rules import ACTIVE_KEY, version_key
 from eval.adversaries import PROBE_PASSWORD
 from eval.breach import LEAKED_PREFIX
 from eval.model import Event, Role, Scenario
@@ -78,7 +79,8 @@ def classify(resp: Response) -> tuple[str, bool]:
                 return reason, False
             if error.get("code") == -32020:
                 return Outcome.MCP_MISMATCH, False
-    throttled = code in (200, 401) and "retry-after" in resp.headers
+    # A delayed request can end in any served status (a scraper's 404 too)
+    throttled = code in (200, 401, 404) and "retry-after" in resp.headers
     if code == 200:
         return (
             Outcome.LOGIN_OK if "access_token" in resp.text else Outcome.OK
@@ -105,6 +107,7 @@ class Record:
     t: float
     outcome: str
     throttled: bool
+    path: str = ""
 
     @property
     def behavioural_action(self) -> bool:
@@ -197,6 +200,12 @@ async def run_scenario(
 ) -> RunResult:
     await h.redis.flushdb()
     await app.state.bloom.sync_from_redis()
+    # The flush removed the rule pointer; put back the snapshot this process
+    # applies, or the rules watcher would fall back to the defaults mid-run.
+    snap = getattr(app.state, "rules", None)
+    if snap is not None and snap.version > 0:
+        await h.redis.set(version_key(snap.version), snap.rules.model_dump_json())
+        await h.redis.set(ACTIVE_KEY, snap.version)
     base = h.clock.now() + 3600.0
     h.clock.set(base)
     shifter = TtlShifter(h.redis)
@@ -229,7 +238,15 @@ async def run_scenario(
         resp = await h.client.request(ev.method, ev.path, headers=headers, json=ev.json)
         outcome, throttled = classify(resp)
         result.records.append(
-            Record(session.id, session.role, session.label, ev.t, outcome, throttled)
+            Record(
+                session.id,
+                session.role,
+                session.label,
+                ev.t,
+                outcome,
+                throttled,
+                ev.path,
+            )
         )
 
     result.real_seconds = time.perf_counter() - started
