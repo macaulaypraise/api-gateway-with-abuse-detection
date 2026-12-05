@@ -47,6 +47,37 @@ ABUSE_DETECTIONS = Counter(
     labelnames=["state", "reason_type"],  # state: soft_block/throttled
 )
 
+# ── v2 budget ledger ──────────────────────────────────────────────────────────
+BUDGET_RESERVATIONS = Counter(
+    "budget_reservations_total",
+    "Budget reservation attempts",
+    labelnames=["meter", "result"],  # result: granted/denied
+)
+
+BUDGET_SETTLED_TOKENS = Counter(
+    "budget_settled_tokens_total",
+    "Amount charged to budgets on settlement",
+    labelnames=["meter", "estimated"],  # estimated: gateway-counted, no usage
+)
+
+BUDGET_OVERSHOOT_TOKENS = Counter(
+    "budget_overshoot_tokens_total",
+    "Amount settled beyond what the lease had reserved",
+    labelnames=["meter"],
+)
+
+BUDGET_LEASES_RECLAIMED = Counter(
+    "leases_reclaimed_total",
+    "Expired leases reclaimed by a later reserve or settle",
+    labelnames=["meter"],
+)
+
+BUDGET_LATE_SETTLES = Counter(
+    "late_settles_total",
+    "Settlements that arrived after their lease expired (charged as debt)",
+    labelnames=["meter"],
+)
+
 
 def record_pool_stats(engine: Engine) -> None:
     """Call from /health — updates gauges with current pool state."""

@@ -38,3 +38,12 @@ def test_abuse_detected_error():
     exc = AbuseDetectedError(reason="ip_threshold_exceeded:15")
     assert exc.status_code == 403
     assert "ip_threshold_exceeded" in exc.detail
+
+
+def test_budget_exceeded_error():
+    from app.core.exceptions import BudgetExceededError
+
+    exc = BudgetExceededError(retry_after=42, meter="tokens")
+    assert exc.status_code == 429
+    assert exc.headers == {"Retry-After": "42"}
+    assert "tokens" in exc.detail

@@ -17,6 +17,21 @@ class RateLimitExceededError(HTTPException):
         )
 
 
+class BudgetExceededError(HTTPException):
+    """
+    Raised when a reservation would take a budget past its limit.
+    Retry-After points at the window roll; leases settling earlier may free
+    budget sooner.
+    """
+
+    def __init__(self, retry_after: int, meter: str = "tokens"):
+        super().__init__(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Budget exceeded for {meter} — retry after the indicated period",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
 class UnauthorizedError(HTTPException):
     """Raised when JWT is missing or invalid."""
 

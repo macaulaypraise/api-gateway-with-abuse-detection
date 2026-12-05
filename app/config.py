@@ -33,6 +33,11 @@ class Settings(BaseSettings):
     scraping_entropy_threshold: float = 0.5
     scraping_sample_size: int = 20
 
+    # Leased budgets (v2). Policies per subject come later; these are defaults.
+    budget_window_seconds: int = 3600
+    budget_default_limit_tokens: int = 100_000
+    budget_lease_ttl_seconds: float = 120.0
+
     # Proxies whose X-Forwarded-For is trusted (comma-separated IPs/CIDRs).
     # Empty = trust none, i.e. use the socket peer (v1 behaviour).
     trusted_proxies: str = ""
