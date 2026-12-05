@@ -1,5 +1,5 @@
 dev:
-	docker compose up -d --build
+	docker compose up -d --build --wait
 
 down:
 	docker compose down -v
@@ -10,12 +10,20 @@ logs:
 check-infra:
 	docker compose exec redis redis-cli ping
 	docker compose exec postgres psql -U gateway_user -d gateway_db -c "SELECT 1"
-	curl -fsS http://localhost:8000/health
+	curl -fsS --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8000/health
 	@echo
-	curl -fsS http://localhost:8100/health
+	curl -fsS --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8100/health
 	@echo
-	curl -fsS http://localhost:8200/health
+	curl -fsS --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8200/health
 	@echo
+
+test:
+	poetry run pytest tests/unit tests/integration
+
+lint:
+	poetry run ruff check .
+	poetry run ruff format --check .
+	poetry run mypy app
 
 migrate:
 	docker compose exec app poetry run alembic upgrade head

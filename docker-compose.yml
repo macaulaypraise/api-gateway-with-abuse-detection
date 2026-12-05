@@ -12,6 +12,16 @@ services:
         condition: service_healthy
     volumes:
       - .:/app
+    environment:
+      # The repo is bind-mounted; bytecode written by the container user
+      # ends up in your checkout with an owner you cannot delete as.
+      PYTHONDONTWRITEBYTECODE: "1"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
 
   redis:
     image: redis:7
