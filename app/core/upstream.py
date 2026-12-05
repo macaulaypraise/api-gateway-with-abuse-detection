@@ -33,6 +33,14 @@ def create_upstream_client(settings: Settings) -> httpx.AsyncClient:
     )
 
 
+def create_mcp_upstream_client(settings: Settings) -> httpx.AsyncClient:
+    return httpx.AsyncClient(
+        base_url=settings.mcp_upstream_url,
+        timeout=httpx.Timeout(connect=5.0, read=60.0, write=30.0, pool=5.0),
+        limits=httpx.Limits(max_connections=200, max_keepalive_connections=50),
+    )
+
+
 def upstream_from(app: Any) -> httpx.AsyncClient:
     client: httpx.AsyncClient = app.state.upstream
     return client

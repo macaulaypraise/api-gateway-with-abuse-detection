@@ -65,3 +65,67 @@ class AbuseDetectedError(HTTPException):
             status_code=status.HTTP_403_FORBIDDEN,
             detail=reason,
         )
+
+
+# ── MCP lane (v2) ─────────────────────────────────────────────────────────────
+# MCP clients expect JSON-RPC error objects, not {"detail": ...}, so these are
+# not HTTPExceptions; app.main renders them with mcp_error_response().
+
+JSONRPC_INVALID_REQUEST = -32600
+JSONRPC_PARSE_ERROR = -32700
+JSONRPC_SERVER_ERROR = -32000  # implementation-defined range
+MCP_HEADER_MISMATCH = -32020  # SEP-2243 HeaderMismatch (reassigned from -32001)
+
+
+class McpError(Exception):
+    http_status = 400
+    rpc_code = JSONRPC_INVALID_REQUEST
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        request_id: object = None,
+        data: dict[str, object] | None = None,
+        retry_after: int | None = None,
+    ):
+        super().__init__(message)
+        self.message = message
+        self.request_id = request_id
+        self.data = data or {}
+        self.retry_after = retry_after
+
+
+class McpParseError(McpError):
+    rpc_code = JSONRPC_PARSE_ERROR
+
+
+class McpInvalidRequestError(McpError):
+    rpc_code = JSONRPC_INVALID_REQUEST
+
+
+class McpHeaderMismatchError(McpError):
+    """Mcp-* headers missing, or different from the JSON-RPC body (400)."""
+
+    rpc_code = MCP_HEADER_MISMATCH
+
+
+class LoopDetectedError(McpError):
+    """The same tool was called with the same arguments too often (429)."""
+
+    http_status = 429
+    rpc_code = JSONRPC_SERVER_ERROR
+
+
+class ToolQuotaExceededError(McpError):
+    """A per-tool call quota for this subject is spent for the window (429)."""
+
+    http_status = 429
+    rpc_code = JSONRPC_SERVER_ERROR
+
+
+class McpUpstreamError(McpError):
+    """The MCP upstream could not be reached (502)."""
+
+    http_status = 502
+    rpc_code = JSONRPC_SERVER_ERROR

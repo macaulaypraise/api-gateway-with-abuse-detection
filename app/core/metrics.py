@@ -102,6 +102,31 @@ UPSTREAM_ERRORS = Counter(
     labelnames=["phase"],
 )
 
+# ── v2 MCP lane ───────────────────────────────────────────────────────────────
+MCP_REQUESTS = Counter(
+    "mcp_requests_total",
+    "MCP requests through the gateway",
+    labelnames=["method", "outcome"],
+)
+
+MCP_HEADER_MISMATCHES = Counter(
+    "mcp_header_mismatches_total",
+    "MCP requests rejected because Mcp-* headers were missing or disagreed with the body",
+    labelnames=["reason"],
+)
+
+MCP_TOOL_QUOTA_REJECTIONS = Counter(
+    "mcp_tool_quota_rejections_total",
+    "tools/call requests refused by a per-tool quota",
+    labelnames=["tool"],
+)
+
+MCP_LOOP_TRIPS = Counter(
+    "loop_breaker_trips_total",
+    "tools/call requests refused as a repeated identical call",
+    labelnames=["tool"],
+)
+
 
 def record_pool_stats(engine: Engine) -> None:
     """Call from /health — updates gauges with current pool state."""

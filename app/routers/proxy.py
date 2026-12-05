@@ -24,15 +24,13 @@ process itself dies.
 """
 
 import json
-from collections.abc import Awaitable, Callable
 from typing import Any
 
 import anyio
 import httpx
 import structlog
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse, Response, StreamingResponse
-from starlette.types import Receive, Scope, Send
+from fastapi.responses import JSONResponse, Response
 
 from app.config import get_settings
 from app.core.exceptions import BudgetExceededError
@@ -42,6 +40,7 @@ from app.core.metrics import (
     STREAM_SETTLEMENTS,
     UPSTREAM_ERRORS,
 )
+from app.core.streaming import SettlingStreamingResponse
 from app.core.upstream import forward_headers, upstream_from
 from app.services.budget import BudgetKey, BudgetLedger, Denied, Lease
 from app.services.estimator import Estimate, estimate_request, get_tokenizer
@@ -51,21 +50,6 @@ logger = structlog.get_logger()
 router = APIRouter(prefix="/v1/llm", tags=["llm-proxy"])
 
 UNLIMITED = 2**62
-
-
-class SettlingStreamingResponse(StreamingResponse):
-    """StreamingResponse that runs ``on_close`` however the response ends."""
-
-    def __init__(self, *args: Any, on_close: Callable[[], Awaitable[None]], **kw: Any):
-        super().__init__(*args, **kw)
-        self._on_close = on_close
-
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        try:
-            await super().__call__(scope, receive, send)
-        finally:
-            with anyio.CancelScope(shield=True):
-                await self._on_close()
 
 
 async def _release(ledger: BudgetLedger, lease: Lease, reason: str) -> None:

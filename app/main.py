@@ -15,12 +15,13 @@ from app.core.clock import REAL_CLOCK
 from app.core.database import engine
 from app.core.exceptions import (
     AbuseDetectedError,
+    McpError,
     RateLimitExceededError,
 )
 from app.core.logging import configure_logging
 from app.core.metrics import record_pool_stats
 from app.core.redis_client import close_redis_client, create_redis_client
-from app.core.upstream import create_upstream_client
+from app.core.upstream import create_mcp_upstream_client, create_upstream_client
 from app.dependencies import get_settings_dep
 from app.middleware.abuse_detector import AbuseDetectorMiddleware
 from app.middleware.auth import AuthMiddleware
@@ -28,7 +29,7 @@ from app.middleware.bloom_filter import BloomFilterMiddleware
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_id import RequestIDMiddleware
 from app.middleware.shadow_mode import ShadowModeMiddleware
-from app.routers import admin, auth, gateway, proxy
+from app.routers import admin, auth, gateway, mcp_proxy, proxy
 from app.services.bloom_filter import BloomFilterService
 from app.workers.bloom_sync import bloom_sync_worker
 
@@ -51,6 +52,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     owns_upstream = getattr(app.state, "upstream", None) is None
     if owns_upstream:
         app.state.upstream = create_upstream_client(get_settings())
+    owns_mcp_upstream = getattr(app.state, "mcp_upstream", None) is None
+    if owns_mcp_upstream:
+        app.state.mcp_upstream = create_mcp_upstream_client(get_settings())
 
     # Initial Bloom filter load
     app.state.bloom = BloomFilterService(app.state.redis)
@@ -75,6 +79,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     if owns_upstream:
         await app.state.upstream.aclose()
         app.state.upstream = None
+    if owns_mcp_upstream:
+        await app.state.mcp_upstream.aclose()
+        app.state.mcp_upstream = None
     await close_redis_client(app.state.redis)
     logger.info("Application shutdown")
 
@@ -90,6 +97,20 @@ async def rate_limit_handler(
         status_code=exc.status_code,
         content={"detail": exc.detail},
         headers=exc.headers,
+    )
+
+
+@app.exception_handler(McpError)
+async def mcp_error_handler(request: FastAPIRequest, exc: McpError) -> JSONResponse:
+    """MCP clients parse JSON-RPC error objects, so render MCP errors as one."""
+    error: dict[str, object] = {"code": exc.rpc_code, "message": exc.message}
+    if exc.data:
+        error["data"] = exc.data
+    headers = {"Retry-After": str(exc.retry_after)} if exc.retry_after else None
+    return JSONResponse(
+        status_code=exc.http_status,
+        content={"jsonrpc": "2.0", "id": exc.request_id, "error": error},
+        headers=headers,
     )
 
 
@@ -117,6 +138,7 @@ app.include_router(auth.router)
 app.include_router(gateway.router)
 app.include_router(admin.router)
 app.include_router(proxy.router)
+app.include_router(mcp_proxy.router)
 
 
 @app.get("/health")

@@ -47,6 +47,17 @@ class Settings(BaseSettings):
     llm_upstream_api_key: str = ""
     llm_upstream_read_timeout_seconds: float = 60.0
 
+    # MCP lane (v2). Per-tool quotas are JSON, e.g. {"generate_report": 10};
+    # they move into the versioned rule set in Stage 4.
+    mcp_upstream_url: str = "http://localhost:8200"
+    mcp_upstream_path: str = "/mcp"
+    mcp_upstream_api_key: str = ""
+    mcp_tool_quota_default: int = 120
+    mcp_tool_quotas: str = "{}"
+    mcp_tool_quota_window_seconds: int = 60
+    mcp_loop_threshold: int = 5  # identical calls allowed per window
+    mcp_loop_window_seconds: int = 60
+
     # Proxies whose X-Forwarded-For is trusted (comma-separated IPs/CIDRs).
     # Empty = trust none, i.e. use the socket peer (v1 behaviour).
     trusted_proxies: str = ""
