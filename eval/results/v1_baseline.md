@@ -1,6 +1,6 @@
 # AGAD v1 baseline against adversary models
 
-Generated 2026-12-05T11:53:27+00:00 from commit `8f4cfb6`. Seed 42. Human timing: synthetic-defaults.
+Generated 2026-12-05T14:27:13+00:00 from commit `93e3b2b`. Seed 42. Human timing: synthetic-defaults.
 
 In-process run: every v1 middleware, real Redis and Postgres, simulated time. *Jitter* adds |N(0, σ)| ms of arrival delay per request to model network noise. See `eval/README.md` for method and limits.
 
@@ -50,6 +50,6 @@ Limit 100, 300 concurrent calls from one client, 5 trials.
 
 - Frozen clock (worst case): admitted [300, 300, 300, 300, 300]
 - Real clock: admitted [300, 300, 300, 300, 300]
-- Real clock, HTTP through full stack: admitted [300, 300, 300, 300, 300]
+- Real clock, HTTP through full stack: admitted [264, 300, 300, 300, 300]
 
 Frozen clock is the worst case (all requests in one millisecond). Real-clock numbers depend on machine speed and scheduling: local Redis, one process, in-process ASGI transport.

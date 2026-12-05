@@ -1,13 +1,13 @@
 {
   "meta": {
     "title": "AGAD v1 baseline against adversary models",
-    "generated_at": "2026-12-05T11:53:27+00:00",
-    "git_commit": "8f4cfb6",
+    "generated_at": "2026-12-05T14:27:13+00:00",
+    "git_commit": "93e3b2b",
     "git_dirty": false,
-    "python": "3.12.3",
-    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "python": "3.12.12",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
     "machine": "x86_64",
-    "redis_version": "7.0.15",
+    "redis_version": "7.4.8",
     "seed": 42,
     "jitter_ms": [
       0.0,
@@ -36,7 +36,7 @@
       "jitter_ms": 0.0,
       "simulated_seconds": 1800.0,
       "requests": 2371,
-      "real_seconds": 6.42,
+      "real_seconds": 34.95,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "human": {
@@ -86,7 +86,7 @@
       "jitter_ms": 0.0,
       "simulated_seconds": 1800.0,
       "requests": 5301,
-      "real_seconds": 9.2,
+      "real_seconds": 46.25,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -160,7 +160,7 @@
       "jitter_ms": 0.0,
       "simulated_seconds": 1800.0,
       "requests": 8371,
-      "real_seconds": 17.2,
+      "real_seconds": 94.68,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -230,7 +230,7 @@
       "jitter_ms": 0.0,
       "simulated_seconds": 1800.0,
       "requests": 8371,
-      "real_seconds": 20.24,
+      "real_seconds": 106.65,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -299,8 +299,8 @@
       "jitter_ms": 0.0,
       "simulated_seconds": 2400.0,
       "requests": 8018,
-      "real_seconds": 18.96,
-      "max_ttl_lag_s": 0.0,
+      "real_seconds": 113.14,
+      "max_ttl_lag_s": 0.122,
       "roles": {
         "attacker": {
           "sessions": 20,
@@ -368,7 +368,7 @@
       "jitter_ms": 0.0,
       "simulated_seconds": 1800.0,
       "requests": 3371,
-      "real_seconds": 11.76,
+      "real_seconds": 65.89,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -439,7 +439,7 @@
       "jitter_ms": 0.0,
       "simulated_seconds": 1800.0,
       "requests": 10371,
-      "real_seconds": 24.19,
+      "real_seconds": 138.06,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -508,7 +508,7 @@
       "jitter_ms": 1.0,
       "simulated_seconds": 1800.0,
       "requests": 2371,
-      "real_seconds": 6.43,
+      "real_seconds": 35.0,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "human": {
@@ -558,7 +558,7 @@
       "jitter_ms": 1.0,
       "simulated_seconds": 1800.0,
       "requests": 5301,
-      "real_seconds": 8.85,
+      "real_seconds": 47.64,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -632,7 +632,7 @@
       "jitter_ms": 1.0,
       "simulated_seconds": 1800.0,
       "requests": 8371,
-      "real_seconds": 19.02,
+      "real_seconds": 108.85,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -702,7 +702,7 @@
       "jitter_ms": 1.0,
       "simulated_seconds": 1800.0,
       "requests": 8371,
-      "real_seconds": 19.54,
+      "real_seconds": 114.65,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -771,7 +771,7 @@
       "jitter_ms": 1.0,
       "simulated_seconds": 2400.0,
       "requests": 8018,
-      "real_seconds": 19.24,
+      "real_seconds": 108.69,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -840,7 +840,7 @@
       "jitter_ms": 1.0,
       "simulated_seconds": 1800.0,
       "requests": 3371,
-      "real_seconds": 11.09,
+      "real_seconds": 65.98,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -911,7 +911,7 @@
       "jitter_ms": 1.0,
       "simulated_seconds": 1800.0,
       "requests": 10371,
-      "real_seconds": 23.31,
+      "real_seconds": 156.14,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -980,7 +980,7 @@
       "jitter_ms": 5.0,
       "simulated_seconds": 1800.0,
       "requests": 2371,
-      "real_seconds": 6.23,
+      "real_seconds": 36.68,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "human": {
@@ -1030,7 +1030,7 @@
       "jitter_ms": 5.0,
       "simulated_seconds": 1800.0,
       "requests": 5301,
-      "real_seconds": 9.11,
+      "real_seconds": 50.82,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -1104,7 +1104,7 @@
       "jitter_ms": 5.0,
       "simulated_seconds": 1800.0,
       "requests": 8371,
-      "real_seconds": 19.58,
+      "real_seconds": 112.65,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -1173,7 +1173,7 @@
       "jitter_ms": 5.0,
       "simulated_seconds": 1800.0,
       "requests": 8371,
-      "real_seconds": 20.16,
+      "real_seconds": 108.1,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -1242,7 +1242,7 @@
       "jitter_ms": 5.0,
       "simulated_seconds": 2400.0,
       "requests": 8018,
-      "real_seconds": 19.51,
+      "real_seconds": 118.77,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -1311,7 +1311,7 @@
       "jitter_ms": 5.0,
       "simulated_seconds": 1800.0,
       "requests": 3371,
-      "real_seconds": 11.07,
+      "real_seconds": 61.72,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -1382,7 +1382,7 @@
       "jitter_ms": 5.0,
       "simulated_seconds": 1800.0,
       "requests": 10371,
-      "real_seconds": 23.9,
+      "real_seconds": 138.24,
       "max_ttl_lag_s": 0.0,
       "roles": {
         "attacker": {
@@ -1465,7 +1465,7 @@
       300
     ],
     "admitted_http_real_clock": [
-      300,
+      264,
       300,
       300,
       300,
