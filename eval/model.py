@@ -1,5 +1,6 @@
 """Plain data types shared by generators, the driver and the report."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
@@ -44,15 +45,16 @@ class Scenario:
         session: Session,
         times: list[float],
         method: str,
-        path: str,
-        bodies: list[dict[str, Any] | None] | None = None,
-        headers: list[dict[str, str] | None] | None = None,
+        path: str | list[str],
+        bodies: Sequence[dict[str, Any] | None] | None = None,
+        headers: Sequence[dict[str, str] | None] | None = None,
     ) -> None:
         self.sessions[session.id] = session
         for i, t in enumerate(times):
             body = bodies[i] if bodies is not None else None
             hdrs = headers[i] if headers is not None else None
-            self.events.append(Event(t, session.id, method, path, body, hdrs))
+            p = path[i] if isinstance(path, list) else path
+            self.events.append(Event(t, session.id, method, p, body, hdrs))
 
     def merge(self, other: "Scenario") -> None:
         self.sessions.update(other.sessions)

@@ -16,6 +16,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from eval.model import Role, Scenario, Session
+from eval.paths import BROWSE, HumanPathModel
 
 RECORDINGS_DIR = Path(__file__).parent / "data" / "human"
 
@@ -99,6 +100,11 @@ def timing_model() -> HumanTimingModel:
     return HumanTimingModel.fit(recorded) if len(recorded) >= 20 else HumanTimingModel()
 
 
+def ip_for(block: int, index: int) -> str:
+    """Distinct addresses for large populations: 100.<64+block>.<i//250>.<i%250+1>."""
+    return f"100.{64 + block}.{index // 250}.{index % 250 + 1}"
+
+
 def human_population(
     rng: random.Random,
     model: HumanTimingModel,
@@ -106,16 +112,20 @@ def human_population(
     count: int,
     start_window_s: float,
     duration_s: float,
+    path_model: HumanPathModel = BROWSE,
+    label: str = "H",
+    ip_block: int = 0,
 ) -> Scenario:
-    """Authenticated humans browsing /gateway/proxy with human pacing."""
-    scenario = Scenario("humans", "synthetic human population", duration_s)
+    """Authenticated people browsing the demo catalogue at human pace."""
+    scenario = Scenario("humans", f"human population ({label})", duration_s)
+    prefix = label.lower()
     for i in range(count):
         session = Session(
-            id=f"human-{i}",
+            id=f"{prefix}-{i}",
             role=Role.HUMAN,
-            label="H",
-            ip=f"100.64.1.{i + 1}",
-            username=f"human_{i}",
+            label=label,
+            ip=ip_for(ip_block, i),
+            username=f"{prefix}_user_{i}",
             authenticated=True,
         )
         n = rng.randint(20, 80)
@@ -126,5 +136,16 @@ def human_population(
             if t > duration_s:
                 break
             times.append(t)
-        scenario.add(session, times, "GET", "/gateway/proxy")
+        scenario.add(session, times, "GET", path_model.paths(rng, len(times)))
     return scenario
+
+
+# Hard variant: fast, regular, exploring people — the population a detector
+# is most likely to mistake for a scraper.
+HARD_TIMING = HumanTimingModel(
+    think_median_s=2.0,
+    think_sigma=0.5,
+    burst_prob=0.1,
+    long_pause_prob=0.01,
+    source="hard-variant",
+)

@@ -4,6 +4,7 @@ import statistics
 from collections import Counter, defaultdict
 from typing import Any
 
+from eval.adversaries import PROBE_PASSWORD
 from eval.driver import Outcome, Record, RunResult
 from eval.model import Role
 
@@ -79,8 +80,19 @@ def summarize(result: RunResult) -> dict[str, Any]:
 
     probe = roles.get(Role.PROBE.value)
     if probe is not None:
+        # Collateral damage: correct-password logins that did not succeed.
+        # Typo attempts (about 5%) fail by design and are excluded.
+        correct = sum(
+            1
+            for e in sc.events
+            if sc.sessions[e.session_id].role is Role.PROBE
+            and e.json is not None
+            and e.json.get("password") == PROBE_PASSWORD
+        )
+        probe["correct_password_attempts"] = correct
+        probe["typo_attempts"] = probe["requests"] - correct
         probe["login_success_rate"] = _rate(
-            probe["outcomes"].get(Outcome.LOGIN_OK, 0), probe["requests"]
+            probe["outcomes"].get(Outcome.LOGIN_OK, 0), correct
         )
 
     return {

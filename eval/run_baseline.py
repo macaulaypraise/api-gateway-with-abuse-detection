@@ -105,8 +105,9 @@ def render_markdown(data: dict[str, Any]) -> str:
         "limiter.",
         "- **Human FP** = human sessions that received any action, rate limiting "
         "included.",
-        "- **Probe logins OK** = legitimate logins that succeeded during the "
-        "scenario (collateral damage).",
+        "- **Probe logins OK** = correct-password logins that succeeded during "
+        "the scenario (collateral damage). About 5% of probe attempts are typos; "
+        "they are excluded.",
         "",
     ]
     for jitter in meta["jitter_ms"]:

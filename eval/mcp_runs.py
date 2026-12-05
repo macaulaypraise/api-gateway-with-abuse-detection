@@ -269,7 +269,7 @@ async def main(args: argparse.Namespace) -> None:
                 result = await run_scenario(
                     h, build_scenario(seed), jitter_ms=JITTER_MS, seed=seed
                 )
-                row = {
+                row: dict[str, Any] = {
                     "config": config,
                     "seed": seed,
                     "loop_threshold_default": default,

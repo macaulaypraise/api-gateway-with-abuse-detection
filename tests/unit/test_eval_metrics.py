@@ -2,6 +2,7 @@
 
 from httpx import Response
 
+from eval.adversaries import PROBE_PASSWORD
 from eval.driver import Outcome, Record, RunResult, classify
 from eval.metrics import summarize
 from eval.model import Role, Scenario, Session
@@ -48,6 +49,9 @@ def test_summarize_counts_sessions_and_first_action() -> None:
         "h": Session("h", Role.HUMAN, "H", "2.2.2.2", "h", True),
         "p": Session("p", Role.PROBE, "P", "3.3.3.3", "p", False),
     }
+    good = {"username": "p", "password": PROBE_PASSWORD}
+    typo = {"username": "p", "password": "typo"}
+    sc.add(sc.sessions["p"], [0, 5, 9], "POST", "/auth/login", [good, good, typo])
     res = RunResult(scenario=sc, jitter_ms=0)
     res.records = [
         Record("a", Role.ATTACKER, "A", 0, Outcome.OK, False),
@@ -57,6 +61,7 @@ def test_summarize_counts_sessions_and_first_action() -> None:
         Record("h", Role.HUMAN, "H", 0, Outcome.OK, False),
         Record("p", Role.PROBE, "P", 0, Outcome.LOGIN_OK, False),
         Record("p", Role.PROBE, "P", 5, Outcome.RATE_LIMITED, False),
+        Record("p", Role.PROBE, "P", 9, Outcome.LOGIN_FAILED, False),
     ]
     out = summarize(res)["roles"]
     att = out["attacker"]
@@ -67,7 +72,9 @@ def test_summarize_counts_sessions_and_first_action() -> None:
     assert att["median_requests_before_first_behavioural_action"] == 2
     assert "password_checks_reached" not in att  # not a login attack
     assert out["human"]["session_any_action_rate"] == 0.0
+    # The typo is excluded: one of two correct-password logins was refused
     assert out["probe"]["login_success_rate"] == 0.5
+    assert out["probe"]["typo_attempts"] == 1
 
 
 def test_classify_mcp_errors() -> None:

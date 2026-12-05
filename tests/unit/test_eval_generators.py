@@ -14,8 +14,10 @@ from eval.adversaries import (
     a4_distributed_low_and_slow,
     login_probes,
 )
+from eval.breach import is_leaked
 from eval.humans import HumanTimingModel, human_population, load_recorded_sessions
 from eval.model import Role
+from eval.paths import distinct_existing_items
 
 V1_RATE_LIMIT = 100
 V1_WINDOW_S = 60.0
@@ -50,7 +52,7 @@ def test_generators_are_deterministic(name: str) -> None:
     assert all(s.role is Role.ATTACKER for s in a.sessions.values())
 
 
-@pytest.mark.parametrize("name", ["A1", "A2", "A3", "A5"])
+@pytest.mark.parametrize("name", ["A1", "A2", "A3", "A3m", "A5"])
 def test_scrapers_stay_under_v1_rate_limit(name: str) -> None:
     sc = ADVERSARIES[name](random.Random(3), HumanTimingModel())
     per_session: dict[str, list[float]] = {}
@@ -86,10 +88,35 @@ def test_human_population_is_authenticated_and_unique() -> None:
     assert all(e.t <= 900 for e in sc.events)
 
 
-def test_login_probes_use_correct_password() -> None:
-    sc = login_probes(random.Random(0), count=2, duration_s=600)
-    assert sc.events
+def test_login_probes_mostly_use_correct_password() -> None:
+    sc = login_probes(random.Random(0), count=50, duration_s=3600)
     assert all(e.json and e.json["username"].startswith("probe_") for e in sc.events)
+    wrong = [
+        e for e in sc.events if e.json and e.json["password"] != "probe-password-123"
+    ]
+    assert 0.02 < len(wrong) / len(sc.events) < 0.09
+
+
+@pytest.mark.parametrize("name", ["C0", "A4"])
+def test_stuffers_send_leaked_passwords(name: str) -> None:
+    sc = ADVERSARIES[name](random.Random(0), HumanTimingModel())
+    assert all(e.json and is_leaked(e.json["password"]) for e in sc.events)
+
+
+def _yield_per_session(name: str) -> float:
+    sc = ADVERSARIES[name](random.Random(5), HumanTimingModel())
+    by_session: dict[str, list[str]] = {}
+    for e in sc.events:
+        by_session.setdefault(e.session_id, []).append(e.path)
+    return sum(distinct_existing_items(p) for p in by_session.values()) / len(
+        by_session
+    )
+
+
+def test_scrapers_extract_far_more_than_full_mimic() -> None:
+    # The cost of perfect mimicry: browsing like a person re-fetches popular
+    # items, so A3m collects a fraction of what a sweeping scraper does.
+    assert _yield_per_session("A1") > 2 * _yield_per_session("A3m")
 
 
 def test_fit_recovers_think_time_median() -> None:

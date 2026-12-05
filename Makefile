@@ -23,7 +23,7 @@ test:
 lint:
 	poetry run ruff check .
 	poetry run ruff format --check .
-	poetry run mypy app
+	poetry run mypy app eval mocks
 
 migrate:
 	docker compose exec app poetry run alembic upgrade head
