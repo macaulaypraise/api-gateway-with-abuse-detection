@@ -46,6 +46,7 @@ from app.config import get_settings  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services.abuse_score import SIGNALS  # noqa: E402
 from app.services.rules import (  # noqa: E402
+    ACTIVE_KEY,
     AbuseScoreRule,
     Mode,
     RuleSet,
@@ -233,6 +234,7 @@ async def enforce_runs(h: Harness, rules: RuleSet, seed: int) -> list[dict[str, 
                 f"{summary['roles']['human']['sessions_with_any_action']}"
             )
     install_snapshot(app.state, Snapshot(0, default_rules(s)))
+    await h.redis.delete(ACTIVE_KEY)
     return out
 
 

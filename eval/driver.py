@@ -28,13 +28,20 @@ from asgi_lifespan import LifespanManager
 from httpx import ASGITransport, AsyncClient, Response
 from sqlalchemy import text
 
+from app.config import get_settings
 from app.core.clock import FakeClock
 from app.core.database import AsyncSessionFactory, Base, engine
 from app.core.security import create_access_token
 from app.main import app
 from app.models.user import User, UserRole
 from app.services.breach_check import PrefixChecker
-from app.services.rules import ACTIVE_KEY, version_key
+from app.services.rules import (
+    ACTIVE_KEY,
+    Snapshot,
+    default_rules,
+    install_snapshot,
+    version_key,
+)
 from eval.adversaries import PROBE_PASSWORD
 from eval.breach import LEAKED_PREFIX
 from eval.model import Event, Role, Scenario
@@ -173,6 +180,10 @@ async def harness(probe_usernames: list[str]) -> AsyncIterator[Harness]:
             structlog.configure(
                 wrapper_class=structlog.make_filtering_bound_logger(logging.ERROR)
             )
+            # Start from a clean slate: a rule pointer left in the eval Redis DB
+            # by an earlier run would otherwise be loaded and applied.
+            await app.state.redis.flushdb()
+            install_snapshot(app.state, Snapshot(0, default_rules(get_settings())))
             async with AsyncClient(
                 transport=ASGITransport(app=app), base_url="http://eval"
             ) as client:
