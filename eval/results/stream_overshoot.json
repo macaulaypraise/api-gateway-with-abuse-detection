@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "title": "Stage 2: overshoot with and without the stream cut",
+    "generated_at": "2026-12-05T16:44:02+00:00",
+    "git_commit": "d5f20af",
+    "git_dirty": false,
+    "python": "3.12.3",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "redis_version": "7.0.15"
+  },
+  "seed": 42,
+  "limit": 200000,
+  "rows": [
+    {
+      "stream_cut": true,
+      "concurrency": 10,
+      "trials": 3,
+      "overshoot_median": 0,
+      "overshoot_max": 13,
+      "overshoot_pct_max": 0.01,
+      "leaked_reserved_max": 0,
+      "leaked_leases_max": 0,
+      "calls_median": 814
+    },
+    {
+      "stream_cut": true,
+      "concurrency": 50,
+      "trials": 3,
+      "overshoot_median": 0,
+      "overshoot_max": 0,
+      "overshoot_pct_max": 0.0,
+      "leaked_reserved_max": 0,
+      "leaked_leases_max": 0,
+      "calls_median": 814
+    },
+    {
+      "stream_cut": true,
+      "concurrency": 200,
+      "trials": 3,
+      "overshoot_median": 389,
+      "overshoot_max": 436,
+      "overshoot_pct_max": 0.22,
+      "leaked_reserved_max": 0,
+      "leaked_leases_max": 0,
+      "calls_median": 811
+    },
+    {
+      "stream_cut": false,
+      "concurrency": 10,
+      "trials": 3,
+      "overshoot_median": 2986,
+      "overshoot_max": 3042,
+      "overshoot_pct_max": 1.52,
+      "leaked_reserved_max": 0,
+      "leaked_leases_max": 0,
+      "calls_median": 374
+    },
+    {
+      "stream_cut": false,
+      "concurrency": 50,
+      "trials": 3,
+      "overshoot_median": 16886,
+      "overshoot_max": 19207,
+      "overshoot_pct_max": 9.6,
+      "leaked_reserved_max": 0,
+      "leaked_leases_max": 0,
+      "calls_median": 404
+    },
+    {
+      "stream_cut": false,
+      "concurrency": 200,
+      "trials": 3,
+      "overshoot_median": 61545,
+      "overshoot_max": 65442,
+      "overshoot_pct_max": 32.72,
+      "leaked_reserved_max": 0,
+      "leaked_leases_max": 0,
+      "calls_median": 483
+    }
+  ]
+}
