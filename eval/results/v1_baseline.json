@@ -1,0 +1,1478 @@
+{
+  "meta": {
+    "title": "AGAD v1 baseline against adversary models",
+    "generated_at": "2026-12-05T11:53:27+00:00",
+    "git_commit": "8f4cfb6",
+    "git_dirty": false,
+    "python": "3.12.3",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "redis_version": "7.0.15",
+    "seed": 42,
+    "jitter_ms": [
+      0.0,
+      1.0,
+      5.0
+    ],
+    "humans": 40,
+    "probes": 10,
+    "human_timing_source": "synthetic-defaults",
+    "settings": {
+      "rate_limit_requests": 100,
+      "rate_limit_window_seconds": 60,
+      "auth_failure_ip_threshold": 10,
+      "auth_failure_user_threshold": 20,
+      "auth_failure_window_seconds": 300,
+      "scraping_entropy_threshold": 0.5,
+      "scraping_sample_size": 20,
+      "shadow_mode_enabled": false,
+      "trusted_proxies": "127.0.0.1"
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "H0",
+      "description": "humans and login probes only (false-positive baseline)",
+      "jitter_ms": 0.0,
+      "simulated_seconds": 1800.0,
+      "requests": 2371,
+      "real_seconds": 6.42,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "C0",
+      "description": "control: fast stuffing from 5 IPs",
+      "jitter_ms": 0.0,
+      "simulated_seconds": 1800.0,
+      "requests": 5301,
+      "real_seconds": 9.2,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 5,
+          "requests": 2930,
+          "sessions_with_behavioural_action": 5,
+          "session_behavioural_rate": 1.0,
+          "sessions_blocked": 5,
+          "session_blocked_rate": 1.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 5,
+          "session_any_action_rate": 1.0,
+          "requests_with_behavioural_action": 170,
+          "request_behavioural_rate": 0.058,
+          "requests_rate_limited": 2730,
+          "requests_throttled": 12,
+          "median_requests_before_first_behavioural_action": 8,
+          "outcomes": {
+            "login_failed": 42,
+            "rate_limited": 2730,
+            "soft_block": 158
+          },
+          "password_checks_reached": 42,
+          "password_check_rate": 0.0143
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 10,
+          "session_any_action_rate": 1.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 27,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 254,
+            "rate_limited": 27
+          },
+          "login_success_rate": 0.9039
+        }
+      }
+    },
+    {
+      "scenario": "A1",
+      "description": "fixed-interval scraper, 1s gap",
+      "jitter_ms": 0.0,
+      "simulated_seconds": 1800.0,
+      "requests": 8371,
+      "real_seconds": 17.2,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 6000,
+          "sessions_with_behavioural_action": 20,
+          "session_behavioural_rate": 1.0,
+          "sessions_blocked": 20,
+          "session_blocked_rate": 1.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 20,
+          "session_any_action_rate": 1.0,
+          "requests_with_behavioural_action": 5960,
+          "request_behavioural_rate": 0.9933,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": 3.0,
+          "outcomes": {
+            "ok": 40,
+            "soft_block": 5960
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A2",
+      "description": "Poisson-jitter scraper, mean 1s",
+      "jitter_ms": 0.0,
+      "simulated_seconds": 1800.0,
+      "requests": 8371,
+      "real_seconds": 20.24,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 6000,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 6000
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A3",
+      "description": "replayed human timings (synthetic-defaults)",
+      "jitter_ms": 0.0,
+      "simulated_seconds": 2400.0,
+      "requests": 8018,
+      "real_seconds": 18.96,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 5553,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 5553
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 375,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 375
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A4",
+      "description": "distributed stuffing: 1000 attempts, 100 IPs, 1000 usernames",
+      "jitter_ms": 0.0,
+      "simulated_seconds": 1800.0,
+      "requests": 3371,
+      "real_seconds": 11.76,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 100,
+          "requests": 1000,
+          "sessions_with_behavioural_action": 100,
+          "session_behavioural_rate": 1.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 100,
+          "sessions_with_any_action": 100,
+          "session_any_action_rate": 1.0,
+          "requests_with_behavioural_action": 300,
+          "request_behavioural_rate": 0.3,
+          "requests_rate_limited": 0,
+          "requests_throttled": 300,
+          "median_requests_before_first_behavioural_action": 8.0,
+          "outcomes": {
+            "login_failed": 1000
+          },
+          "password_checks_reached": 1000,
+          "password_check_rate": 1.0
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A5",
+      "description": "runaway agent loop, identical call repeated",
+      "jitter_ms": 0.0,
+      "simulated_seconds": 1800.0,
+      "requests": 10371,
+      "real_seconds": 24.19,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 8000,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 8000
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "H0",
+      "description": "humans and login probes only (false-positive baseline)",
+      "jitter_ms": 1.0,
+      "simulated_seconds": 1800.0,
+      "requests": 2371,
+      "real_seconds": 6.43,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "C0",
+      "description": "control: fast stuffing from 5 IPs",
+      "jitter_ms": 1.0,
+      "simulated_seconds": 1800.0,
+      "requests": 5301,
+      "real_seconds": 8.85,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 5,
+          "requests": 2930,
+          "sessions_with_behavioural_action": 5,
+          "session_behavioural_rate": 1.0,
+          "sessions_blocked": 5,
+          "session_blocked_rate": 1.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 5,
+          "session_any_action_rate": 1.0,
+          "requests_with_behavioural_action": 170,
+          "request_behavioural_rate": 0.058,
+          "requests_rate_limited": 2730,
+          "requests_throttled": 12,
+          "median_requests_before_first_behavioural_action": 8,
+          "outcomes": {
+            "login_failed": 42,
+            "rate_limited": 2730,
+            "soft_block": 158
+          },
+          "password_checks_reached": 42,
+          "password_check_rate": 0.0143
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 10,
+          "session_any_action_rate": 1.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 27,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 254,
+            "rate_limited": 27
+          },
+          "login_success_rate": 0.9039
+        }
+      }
+    },
+    {
+      "scenario": "A1",
+      "description": "fixed-interval scraper, 1s gap",
+      "jitter_ms": 1.0,
+      "simulated_seconds": 1800.0,
+      "requests": 8371,
+      "real_seconds": 19.02,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 6000,
+          "sessions_with_behavioural_action": 11,
+          "session_behavioural_rate": 0.55,
+          "sessions_blocked": 5,
+          "session_blocked_rate": 0.25,
+          "sessions_throttled_only": 6,
+          "sessions_with_any_action": 11,
+          "session_any_action_rate": 0.55,
+          "requests_with_behavioural_action": 1525,
+          "request_behavioural_rate": 0.2542,
+          "requests_rate_limited": 0,
+          "requests_throttled": 35,
+          "median_requests_before_first_behavioural_action": 6,
+          "outcomes": {
+            "ok": 4510,
+            "soft_block": 1490
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A2",
+      "description": "Poisson-jitter scraper, mean 1s",
+      "jitter_ms": 1.0,
+      "simulated_seconds": 1800.0,
+      "requests": 8371,
+      "real_seconds": 19.54,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 6000,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 6000
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A3",
+      "description": "replayed human timings (synthetic-defaults)",
+      "jitter_ms": 1.0,
+      "simulated_seconds": 2400.0,
+      "requests": 8018,
+      "real_seconds": 19.24,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 5553,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 5553
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 375,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 375
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A4",
+      "description": "distributed stuffing: 1000 attempts, 100 IPs, 1000 usernames",
+      "jitter_ms": 1.0,
+      "simulated_seconds": 1800.0,
+      "requests": 3371,
+      "real_seconds": 11.09,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 100,
+          "requests": 1000,
+          "sessions_with_behavioural_action": 100,
+          "session_behavioural_rate": 1.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 100,
+          "sessions_with_any_action": 100,
+          "session_any_action_rate": 1.0,
+          "requests_with_behavioural_action": 300,
+          "request_behavioural_rate": 0.3,
+          "requests_rate_limited": 0,
+          "requests_throttled": 300,
+          "median_requests_before_first_behavioural_action": 8.0,
+          "outcomes": {
+            "login_failed": 1000
+          },
+          "password_checks_reached": 1000,
+          "password_check_rate": 1.0
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A5",
+      "description": "runaway agent loop, identical call repeated",
+      "jitter_ms": 1.0,
+      "simulated_seconds": 1800.0,
+      "requests": 10371,
+      "real_seconds": 23.31,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 8000,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 8000
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "H0",
+      "description": "humans and login probes only (false-positive baseline)",
+      "jitter_ms": 5.0,
+      "simulated_seconds": 1800.0,
+      "requests": 2371,
+      "real_seconds": 6.23,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "C0",
+      "description": "control: fast stuffing from 5 IPs",
+      "jitter_ms": 5.0,
+      "simulated_seconds": 1800.0,
+      "requests": 5301,
+      "real_seconds": 9.11,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 5,
+          "requests": 2930,
+          "sessions_with_behavioural_action": 5,
+          "session_behavioural_rate": 1.0,
+          "sessions_blocked": 5,
+          "session_blocked_rate": 1.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 5,
+          "session_any_action_rate": 1.0,
+          "requests_with_behavioural_action": 170,
+          "request_behavioural_rate": 0.058,
+          "requests_rate_limited": 2730,
+          "requests_throttled": 12,
+          "median_requests_before_first_behavioural_action": 8,
+          "outcomes": {
+            "login_failed": 42,
+            "rate_limited": 2730,
+            "soft_block": 158
+          },
+          "password_checks_reached": 42,
+          "password_check_rate": 0.0143
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 10,
+          "session_any_action_rate": 1.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 27,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 254,
+            "rate_limited": 27
+          },
+          "login_success_rate": 0.9039
+        }
+      }
+    },
+    {
+      "scenario": "A1",
+      "description": "fixed-interval scraper, 1s gap",
+      "jitter_ms": 5.0,
+      "simulated_seconds": 1800.0,
+      "requests": 8371,
+      "real_seconds": 19.58,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 6000,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 6000
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A2",
+      "description": "Poisson-jitter scraper, mean 1s",
+      "jitter_ms": 5.0,
+      "simulated_seconds": 1800.0,
+      "requests": 8371,
+      "real_seconds": 20.16,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 6000,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 6000
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A3",
+      "description": "replayed human timings (synthetic-defaults)",
+      "jitter_ms": 5.0,
+      "simulated_seconds": 2400.0,
+      "requests": 8018,
+      "real_seconds": 19.51,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 5553,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 5553
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 375,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 375
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A4",
+      "description": "distributed stuffing: 1000 attempts, 100 IPs, 1000 usernames",
+      "jitter_ms": 5.0,
+      "simulated_seconds": 1800.0,
+      "requests": 3371,
+      "real_seconds": 11.07,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 100,
+          "requests": 1000,
+          "sessions_with_behavioural_action": 100,
+          "session_behavioural_rate": 1.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 100,
+          "sessions_with_any_action": 100,
+          "session_any_action_rate": 1.0,
+          "requests_with_behavioural_action": 300,
+          "request_behavioural_rate": 0.3,
+          "requests_rate_limited": 0,
+          "requests_throttled": 300,
+          "median_requests_before_first_behavioural_action": 8.0,
+          "outcomes": {
+            "login_failed": 1000
+          },
+          "password_checks_reached": 1000,
+          "password_check_rate": 1.0
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    },
+    {
+      "scenario": "A5",
+      "description": "runaway agent loop, identical call repeated",
+      "jitter_ms": 5.0,
+      "simulated_seconds": 1800.0,
+      "requests": 10371,
+      "real_seconds": 23.9,
+      "max_ttl_lag_s": 0.0,
+      "roles": {
+        "attacker": {
+          "sessions": 20,
+          "requests": 8000,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 8000
+          }
+        },
+        "human": {
+          "sessions": 40,
+          "requests": 2090,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "ok": 2090
+          }
+        },
+        "probe": {
+          "sessions": 10,
+          "requests": 281,
+          "sessions_with_behavioural_action": 0,
+          "session_behavioural_rate": 0.0,
+          "sessions_blocked": 0,
+          "session_blocked_rate": 0.0,
+          "sessions_throttled_only": 0,
+          "sessions_with_any_action": 0,
+          "session_any_action_rate": 0.0,
+          "requests_with_behavioural_action": 0,
+          "request_behavioural_rate": 0.0,
+          "requests_rate_limited": 0,
+          "requests_throttled": 0,
+          "median_requests_before_first_behavioural_action": null,
+          "outcomes": {
+            "login_ok": 281
+          },
+          "login_success_rate": 1.0
+        }
+      }
+    }
+  ],
+  "limiter_burst": {
+    "limit": 100,
+    "concurrency": 300,
+    "trials": 5,
+    "admitted_frozen_clock": [
+      300,
+      300,
+      300,
+      300,
+      300
+    ],
+    "admitted_real_clock": [
+      300,
+      300,
+      300,
+      300,
+      300
+    ],
+    "admitted_http_real_clock": [
+      300,
+      300,
+      300,
+      300,
+      300
+    ],
+    "max_overshoot_real_clock": 200,
+    "max_overshoot_http": 200,
+    "note": "Frozen clock is the worst case (all requests in one millisecond). Real-clock numbers depend on machine speed and scheduling: local Redis, one process, in-process ASGI transport."
+  }
+}
