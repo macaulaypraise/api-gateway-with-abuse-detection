@@ -1,13 +1,13 @@
 {
   "meta": {
     "title": "Budget overshoot under concurrency",
-    "generated_at": "2026-12-05T14:38:27+00:00",
-    "git_commit": "8ed5ec5",
+    "generated_at": "2026-12-05T16:07:29+00:00",
+    "git_commit": "f53792a",
     "git_dirty": true,
-    "python": "3.12.3",
-    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "python": "3.12.12",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
     "machine": "x86_64",
-    "redis_version": "7.0.15"
+    "redis_version": "7.4.8"
   },
   "seed": 42,
   "limit": 200000,
@@ -37,7 +37,7 @@
       "overshoot_pct_max": 0.0,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 185,
+      "calls_median": 184,
       "max_in_flight": 10
     },
     {
@@ -50,7 +50,7 @@
       "overshoot_pct_max": 0.0,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 180,
+      "calls_median": 177,
       "max_in_flight": 50
     },
     {
@@ -63,17 +63,17 @@
       "overshoot_pct_max": 0.0,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 184,
-      "max_in_flight": 192
+      "calls_median": 185,
+      "max_in_flight": 193
     },
     {
       "strategy": "leased",
       "error_model": "mixed",
       "concurrency": 10,
       "trials": 5,
-      "overshoot_tokens_median": 1880,
-      "overshoot_tokens_max": 2946,
-      "overshoot_pct_max": 1.47,
+      "overshoot_tokens_median": 1002,
+      "overshoot_tokens_max": 3054,
+      "overshoot_pct_max": 1.53,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
       "calls_median": 147,
@@ -84,12 +84,12 @@
       "error_model": "mixed",
       "concurrency": 50,
       "trials": 5,
-      "overshoot_tokens_median": 15258,
-      "overshoot_tokens_max": 16029,
-      "overshoot_pct_max": 8.01,
+      "overshoot_tokens_median": 11296,
+      "overshoot_tokens_max": 15615,
+      "overshoot_pct_max": 7.81,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 152,
+      "calls_median": 148,
       "max_in_flight": 50
     },
     {
@@ -97,12 +97,12 @@
       "error_model": "mixed",
       "concurrency": 200,
       "trials": 5,
-      "overshoot_tokens_median": 43229,
-      "overshoot_tokens_max": 55533,
-      "overshoot_pct_max": 27.77,
+      "overshoot_tokens_median": 43783,
+      "overshoot_tokens_max": 54899,
+      "overshoot_pct_max": 27.45,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 186,
+      "calls_median": 185,
       "max_in_flight": 196
     },
     {
@@ -123,12 +123,12 @@
       "error_model": "under",
       "concurrency": 50,
       "trials": 5,
-      "overshoot_tokens_median": 23093,
-      "overshoot_tokens_max": 28596,
-      "overshoot_pct_max": 14.3,
+      "overshoot_tokens_median": 21797,
+      "overshoot_tokens_max": 25997,
+      "overshoot_pct_max": 13.0,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 136,
+      "calls_median": 135,
       "max_in_flight": 50
     },
     {
@@ -136,12 +136,12 @@
       "error_model": "under",
       "concurrency": 200,
       "trials": 5,
-      "overshoot_tokens_median": 100757,
-      "overshoot_tokens_max": 110564,
-      "overshoot_pct_max": 55.28,
+      "overshoot_tokens_median": 99818,
+      "overshoot_tokens_max": 110266,
+      "overshoot_pct_max": 55.13,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 189,
+      "calls_median": 190,
       "max_in_flight": 192
     },
     {
@@ -149,9 +149,9 @@
       "error_model": "accurate",
       "concurrency": 10,
       "trials": 5,
-      "overshoot_tokens_median": 9048,
-      "overshoot_tokens_max": 10952,
-      "overshoot_pct_max": 5.48,
+      "overshoot_tokens_median": 9554,
+      "overshoot_tokens_max": 13753,
+      "overshoot_pct_max": 6.88,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
       "calls_median": 192,
@@ -162,12 +162,12 @@
       "error_model": "accurate",
       "concurrency": 50,
       "trials": 5,
-      "overshoot_tokens_median": 53084,
-      "overshoot_tokens_max": 63140,
-      "overshoot_pct_max": 31.57,
+      "overshoot_tokens_median": 41950,
+      "overshoot_tokens_max": 49754,
+      "overshoot_pct_max": 24.88,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 229,
+      "calls_median": 218,
       "max_in_flight": 50
     },
     {
@@ -175,12 +175,12 @@
       "error_model": "accurate",
       "concurrency": 200,
       "trials": 5,
-      "overshoot_tokens_median": 182246,
-      "overshoot_tokens_max": 200019,
-      "overshoot_pct_max": 100.01,
+      "overshoot_tokens_median": 87054,
+      "overshoot_tokens_max": 125471,
+      "overshoot_pct_max": 62.74,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 354,
+      "calls_median": 258,
       "max_in_flight": 200
     },
     {
@@ -188,12 +188,12 @@
       "error_model": "mixed",
       "concurrency": 10,
       "trials": 5,
-      "overshoot_tokens_median": 11220,
-      "overshoot_tokens_max": 15339,
-      "overshoot_pct_max": 7.67,
+      "overshoot_tokens_median": 11599,
+      "overshoot_tokens_max": 13318,
+      "overshoot_pct_max": 6.66,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 154,
+      "calls_median": 155,
       "max_in_flight": 10
     },
     {
@@ -201,12 +201,12 @@
       "error_model": "mixed",
       "concurrency": 50,
       "trials": 5,
-      "overshoot_tokens_median": 64031,
-      "overshoot_tokens_max": 70753,
-      "overshoot_pct_max": 35.38,
+      "overshoot_tokens_median": 53597,
+      "overshoot_tokens_max": 57208,
+      "overshoot_pct_max": 28.6,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 189,
+      "calls_median": 180,
       "max_in_flight": 50
     },
     {
@@ -214,12 +214,12 @@
       "error_model": "mixed",
       "concurrency": 200,
       "trials": 5,
-      "overshoot_tokens_median": 225454,
-      "overshoot_tokens_max": 259421,
-      "overshoot_pct_max": 129.71,
+      "overshoot_tokens_median": 119901,
+      "overshoot_tokens_max": 151925,
+      "overshoot_pct_max": 75.96,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 326,
+      "calls_median": 233,
       "max_in_flight": 200
     },
     {
@@ -227,9 +227,9 @@
       "error_model": "under",
       "concurrency": 10,
       "trials": 5,
-      "overshoot_tokens_median": 15996,
-      "overshoot_tokens_max": 18082,
-      "overshoot_pct_max": 9.04,
+      "overshoot_tokens_median": 18129,
+      "overshoot_tokens_max": 19411,
+      "overshoot_pct_max": 9.71,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
       "calls_median": 131,
@@ -240,12 +240,12 @@
       "error_model": "under",
       "concurrency": 50,
       "trials": 5,
-      "overshoot_tokens_median": 86030,
-      "overshoot_tokens_max": 91565,
-      "overshoot_pct_max": 45.78,
+      "overshoot_tokens_median": 63178,
+      "overshoot_tokens_max": 77786,
+      "overshoot_pct_max": 38.89,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 171,
+      "calls_median": 165,
       "max_in_flight": 50
     },
     {
@@ -253,12 +253,12 @@
       "error_model": "under",
       "concurrency": 200,
       "trials": 5,
-      "overshoot_tokens_median": 305017,
-      "overshoot_tokens_max": 312757,
-      "overshoot_pct_max": 156.38,
+      "overshoot_tokens_median": 192380,
+      "overshoot_tokens_max": 201714,
+      "overshoot_pct_max": 100.86,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 305,
+      "calls_median": 233,
       "max_in_flight": 200
     }
   ],
@@ -282,8 +282,8 @@
       "concurrency": 10,
       "trial": 1,
       "limit": 200000,
-      "calls": 185,
-      "used": 199960,
+      "calls": 184,
+      "used": 199555,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
@@ -295,8 +295,8 @@
       "concurrency": 10,
       "trial": 2,
       "limit": 200000,
-      "calls": 182,
-      "used": 199956,
+      "calls": 181,
+      "used": 199934,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
@@ -308,8 +308,8 @@
       "concurrency": 10,
       "trial": 3,
       "limit": 200000,
-      "calls": 188,
-      "used": 199754,
+      "calls": 187,
+      "used": 199979,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
@@ -322,7 +322,7 @@
       "trial": 4,
       "limit": 200000,
       "calls": 186,
-      "used": 199369,
+      "used": 199636,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
@@ -335,10 +335,10 @@
       "trial": 0,
       "limit": 200000,
       "calls": 183,
-      "used": 199696,
+      "used": 199958,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 50,
+      "max_in_flight": 49,
       "overshoot": 0
     },
     {
@@ -347,8 +347,8 @@
       "concurrency": 50,
       "trial": 1,
       "limit": 200000,
-      "calls": 177,
-      "used": 199800,
+      "calls": 176,
+      "used": 199804,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
@@ -360,8 +360,8 @@
       "concurrency": 50,
       "trial": 2,
       "limit": 200000,
-      "calls": 180,
-      "used": 199857,
+      "calls": 177,
+      "used": 199994,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
@@ -373,8 +373,8 @@
       "concurrency": 50,
       "trial": 3,
       "limit": 200000,
-      "calls": 190,
-      "used": 199993,
+      "calls": 189,
+      "used": 199957,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
@@ -387,7 +387,7 @@
       "trial": 4,
       "limit": 200000,
       "calls": 171,
-      "used": 199831,
+      "used": 199869,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
@@ -399,11 +399,11 @@
       "concurrency": 200,
       "trial": 0,
       "limit": 200000,
-      "calls": 182,
-      "used": 199799,
+      "calls": 184,
+      "used": 199969,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 142,
+      "max_in_flight": 134,
       "overshoot": 0
     },
     {
@@ -413,7 +413,7 @@
       "trial": 1,
       "limit": 200000,
       "calls": 175,
-      "used": 199929,
+      "used": 199937,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 175,
@@ -426,7 +426,7 @@
       "trial": 2,
       "limit": 200000,
       "calls": 191,
-      "used": 199998,
+      "used": 199992,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 190,
@@ -439,10 +439,10 @@
       "trial": 3,
       "limit": 200000,
       "calls": 193,
-      "used": 199914,
+      "used": 199968,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 192,
+      "max_in_flight": 193,
       "overshoot": 0
     },
     {
@@ -451,11 +451,11 @@
       "concurrency": 200,
       "trial": 4,
       "limit": 200000,
-      "calls": 184,
-      "used": 199982,
+      "calls": 185,
+      "used": 199967,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 184,
+      "max_in_flight": 185,
       "overshoot": 0
     },
     {
@@ -465,11 +465,11 @@
       "trial": 0,
       "limit": 200000,
       "calls": 126,
-      "used": 205861,
+      "used": 205457,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 5861
+      "overshoot": 5457
     },
     {
       "strategy": "leased",
@@ -491,11 +491,11 @@
       "trial": 2,
       "limit": 200000,
       "calls": 123,
-      "used": 203341,
+      "used": 203819,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 3341
+      "overshoot": 3819
     },
     {
       "strategy": "leased",
@@ -517,11 +517,11 @@
       "trial": 4,
       "limit": 200000,
       "calls": 121,
-      "used": 204745,
+      "used": 204069,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 4745
+      "overshoot": 4069
     },
     {
       "strategy": "leased",
@@ -529,12 +529,12 @@
       "concurrency": 50,
       "trial": 0,
       "limit": 200000,
-      "calls": 147,
-      "used": 220923,
+      "calls": 144,
+      "used": 215710,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 20923
+      "overshoot": 15710
     },
     {
       "strategy": "leased",
@@ -542,12 +542,12 @@
       "concurrency": 50,
       "trial": 1,
       "limit": 200000,
-      "calls": 136,
-      "used": 228596,
+      "calls": 134,
+      "used": 225997,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 28596
+      "overshoot": 25997
     },
     {
       "strategy": "leased",
@@ -555,12 +555,12 @@
       "concurrency": 50,
       "trial": 2,
       "limit": 200000,
-      "calls": 136,
-      "used": 225272,
+      "calls": 133,
+      "used": 223745,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 25272
+      "overshoot": 23745
     },
     {
       "strategy": "leased",
@@ -568,12 +568,12 @@
       "concurrency": 50,
       "trial": 3,
       "limit": 200000,
-      "calls": 136,
-      "used": 223093,
+      "calls": 135,
+      "used": 221797,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 23093
+      "overshoot": 21797
     },
     {
       "strategy": "leased",
@@ -581,12 +581,12 @@
       "concurrency": 50,
       "trial": 4,
       "limit": 200000,
-      "calls": 141,
-      "used": 222886,
+      "calls": 138,
+      "used": 217824,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 22886
+      "overshoot": 17824
     },
     {
       "strategy": "leased",
@@ -595,11 +595,11 @@
       "trial": 0,
       "limit": 200000,
       "calls": 190,
-      "used": 295747,
+      "used": 296112,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 190,
-      "overshoot": 95747
+      "overshoot": 96112
     },
     {
       "strategy": "leased",
@@ -607,12 +607,12 @@
       "concurrency": 200,
       "trial": 1,
       "limit": 200000,
-      "calls": 188,
-      "used": 304257,
+      "calls": 192,
+      "used": 302734,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 188,
-      "overshoot": 104257
+      "max_in_flight": 192,
+      "overshoot": 102734
     },
     {
       "strategy": "leased",
@@ -621,11 +621,11 @@
       "trial": 2,
       "limit": 200000,
       "calls": 192,
-      "used": 310564,
+      "used": 310266,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 192,
-      "overshoot": 110564
+      "overshoot": 110266
     },
     {
       "strategy": "leased",
@@ -634,11 +634,11 @@
       "trial": 3,
       "limit": 200000,
       "calls": 189,
-      "used": 300757,
+      "used": 299818,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 189,
-      "overshoot": 100757
+      "overshoot": 99818
     },
     {
       "strategy": "leased",
@@ -647,11 +647,11 @@
       "trial": 4,
       "limit": 200000,
       "calls": 168,
-      "used": 296981,
+      "used": 298204,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 168,
-      "overshoot": 96981
+      "overshoot": 98204
     },
     {
       "strategy": "leased",
@@ -659,12 +659,12 @@
       "concurrency": 10,
       "trial": 0,
       "limit": 200000,
-      "calls": 167,
-      "used": 202946,
+      "calls": 166,
+      "used": 200816,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 2946
+      "overshoot": 816
     },
     {
       "strategy": "leased",
@@ -685,12 +685,12 @@
       "concurrency": 10,
       "trial": 2,
       "limit": 200000,
-      "calls": 164,
-      "used": 201880,
+      "calls": 163,
+      "used": 201537,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 1880
+      "overshoot": 1537
     },
     {
       "strategy": "leased",
@@ -699,11 +699,11 @@
       "trial": 3,
       "limit": 200000,
       "calls": 147,
-      "used": 202759,
+      "used": 203054,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 2759
+      "overshoot": 3054
     },
     {
       "strategy": "leased",
@@ -711,12 +711,12 @@
       "concurrency": 10,
       "trial": 4,
       "limit": 200000,
-      "calls": 140,
-      "used": 200843,
+      "calls": 139,
+      "used": 200668,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 843
+      "overshoot": 668
     },
     {
       "strategy": "leased",
@@ -725,11 +725,11 @@
       "trial": 0,
       "limit": 200000,
       "calls": 148,
-      "used": 216029,
+      "used": 215615,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 16029
+      "overshoot": 15615
     },
     {
       "strategy": "leased",
@@ -737,12 +737,12 @@
       "concurrency": 50,
       "trial": 1,
       "limit": 200000,
-      "calls": 149,
-      "used": 213944,
+      "calls": 146,
+      "used": 210678,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 13944
+      "overshoot": 10678
     },
     {
       "strategy": "leased",
@@ -750,12 +750,12 @@
       "concurrency": 50,
       "trial": 2,
       "limit": 200000,
-      "calls": 153,
-      "used": 215479,
+      "calls": 152,
+      "used": 214779,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 15479
+      "overshoot": 14779
     },
     {
       "strategy": "leased",
@@ -763,12 +763,12 @@
       "concurrency": 50,
       "trial": 3,
       "limit": 200000,
-      "calls": 164,
-      "used": 215258,
+      "calls": 161,
+      "used": 211296,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 15258
+      "overshoot": 11296
     },
     {
       "strategy": "leased",
@@ -776,12 +776,12 @@
       "concurrency": 50,
       "trial": 4,
       "limit": 200000,
-      "calls": 152,
-      "used": 208206,
+      "calls": 147,
+      "used": 202609,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 8206
+      "overshoot": 2609
     },
     {
       "strategy": "leased",
@@ -790,11 +790,11 @@
       "trial": 0,
       "limit": 200000,
       "calls": 196,
-      "used": 240652,
+      "used": 239790,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 196,
-      "overshoot": 40652
+      "overshoot": 39790
     },
     {
       "strategy": "leased",
@@ -802,12 +802,12 @@
       "concurrency": 200,
       "trial": 1,
       "limit": 200000,
-      "calls": 195,
-      "used": 243229,
+      "calls": 192,
+      "used": 243783,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 195,
-      "overshoot": 43229
+      "max_in_flight": 192,
+      "overshoot": 43783
     },
     {
       "strategy": "leased",
@@ -815,12 +815,12 @@
       "concurrency": 200,
       "trial": 2,
       "limit": 200000,
-      "calls": 186,
-      "used": 250929,
+      "calls": 185,
+      "used": 247910,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 186,
-      "overshoot": 50929
+      "max_in_flight": 185,
+      "overshoot": 47910
     },
     {
       "strategy": "leased",
@@ -828,12 +828,12 @@
       "concurrency": 200,
       "trial": 3,
       "limit": 200000,
-      "calls": 177,
-      "used": 241084,
+      "calls": 178,
+      "used": 238291,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 177,
-      "overshoot": 41084
+      "max_in_flight": 118,
+      "overshoot": 38291
     },
     {
       "strategy": "leased",
@@ -841,12 +841,12 @@
       "concurrency": 200,
       "trial": 4,
       "limit": 200000,
-      "calls": 179,
-      "used": 255533,
+      "calls": 182,
+      "used": 254899,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 179,
-      "overshoot": 55533
+      "max_in_flight": 182,
+      "overshoot": 54899
     },
     {
       "strategy": "post_hoc",
@@ -854,12 +854,12 @@
       "concurrency": 10,
       "trial": 0,
       "limit": 200000,
-      "calls": 191,
-      "used": 210852,
+      "calls": 192,
+      "used": 213674,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 10852
+      "overshoot": 13674
     },
     {
       "strategy": "post_hoc",
@@ -868,11 +868,11 @@
       "trial": 1,
       "limit": 200000,
       "calls": 192,
-      "used": 208163,
+      "used": 209554,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 8163
+      "overshoot": 9554
     },
     {
       "strategy": "post_hoc",
@@ -893,12 +893,12 @@
       "concurrency": 10,
       "trial": 3,
       "limit": 200000,
-      "calls": 194,
-      "used": 206521,
+      "calls": 195,
+      "used": 207692,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 6521
+      "overshoot": 7692
     },
     {
       "strategy": "post_hoc",
@@ -906,12 +906,12 @@
       "concurrency": 10,
       "trial": 4,
       "limit": 200000,
-      "calls": 194,
-      "used": 210952,
+      "calls": 196,
+      "used": 213753,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 10952
+      "overshoot": 13753
     },
     {
       "strategy": "post_hoc",
@@ -919,12 +919,12 @@
       "concurrency": 50,
       "trial": 0,
       "limit": 200000,
-      "calls": 235,
-      "used": 263140,
+      "calls": 224,
+      "used": 249754,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 63140
+      "overshoot": 49754
     },
     {
       "strategy": "post_hoc",
@@ -932,12 +932,12 @@
       "concurrency": 50,
       "trial": 1,
       "limit": 200000,
-      "calls": 228,
-      "used": 253084,
+      "calls": 218,
+      "used": 241950,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 53084
+      "overshoot": 41950
     },
     {
       "strategy": "post_hoc",
@@ -945,38 +945,38 @@
       "concurrency": 50,
       "trial": 2,
       "limit": 200000,
-      "calls": 229,
-      "used": 251827,
+      "calls": 210,
+      "used": 234749,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 51827
+      "overshoot": 34749
     },
     {
       "strategy": "post_hoc",
       "error_model": "accurate",
       "concurrency": 50,
       "trial": 3,
-      "limit": 200000,
-      "calls": 238,
-      "used": 249275,
-      "leaked_reserved": 0,
-      "active_leases": 0,
-      "max_in_flight": 50,
-      "overshoot": 49275
-    },
-    {
-      "strategy": "post_hoc",
-      "error_model": "accurate",
-      "concurrency": 50,
-      "trial": 4,
       "limit": 200000,
       "calls": 219,
-      "used": 257571,
+      "used": 229643,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 57571
+      "overshoot": 29643
+    },
+    {
+      "strategy": "post_hoc",
+      "error_model": "accurate",
+      "concurrency": 50,
+      "trial": 4,
+      "limit": 200000,
+      "calls": 207,
+      "used": 244556,
+      "leaked_reserved": 0,
+      "active_leases": 0,
+      "max_in_flight": 50,
+      "overshoot": 44556
     },
     {
       "strategy": "post_hoc",
@@ -984,12 +984,12 @@
       "concurrency": 200,
       "trial": 0,
       "limit": 200000,
-      "calls": 344,
-      "used": 381005,
+      "calls": 242,
+      "used": 267258,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 200,
-      "overshoot": 181005
+      "max_in_flight": 191,
+      "overshoot": 67258
     },
     {
       "strategy": "post_hoc",
@@ -997,12 +997,12 @@
       "concurrency": 200,
       "trial": 1,
       "limit": 200000,
-      "calls": 331,
-      "used": 372908,
+      "calls": 248,
+      "used": 288020,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 172908
+      "overshoot": 88020
     },
     {
       "strategy": "post_hoc",
@@ -1010,12 +1010,12 @@
       "concurrency": 200,
       "trial": 2,
       "limit": 200000,
-      "calls": 354,
-      "used": 382246,
+      "calls": 296,
+      "used": 325471,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 182246
+      "overshoot": 125471
     },
     {
       "strategy": "post_hoc",
@@ -1023,12 +1023,12 @@
       "concurrency": 200,
       "trial": 3,
       "limit": 200000,
-      "calls": 363,
-      "used": 386749,
+      "calls": 258,
+      "used": 270586,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 186749
+      "overshoot": 70586
     },
     {
       "strategy": "post_hoc",
@@ -1036,12 +1036,12 @@
       "concurrency": 200,
       "trial": 4,
       "limit": 200000,
-      "calls": 357,
-      "used": 400019,
+      "calls": 261,
+      "used": 287054,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 200019
+      "overshoot": 87054
     },
     {
       "strategy": "post_hoc",
@@ -1049,12 +1049,12 @@
       "concurrency": 10,
       "trial": 0,
       "limit": 200000,
-      "calls": 131,
-      "used": 216304,
+      "calls": 133,
+      "used": 218203,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 16304
+      "overshoot": 18203
     },
     {
       "strategy": "post_hoc",
@@ -1062,116 +1062,116 @@
       "concurrency": 10,
       "trial": 1,
       "limit": 200000,
-      "calls": 132,
-      "used": 215612,
+      "calls": 131,
+      "used": 213959,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 15612
+      "overshoot": 13959
     },
     {
       "strategy": "post_hoc",
       "error_model": "under",
       "concurrency": 10,
       "trial": 2,
+      "limit": 200000,
+      "calls": 131,
+      "used": 218129,
+      "leaked_reserved": 0,
+      "active_leases": 0,
+      "max_in_flight": 10,
+      "overshoot": 18129
+    },
+    {
+      "strategy": "post_hoc",
+      "error_model": "under",
+      "concurrency": 10,
+      "trial": 3,
+      "limit": 200000,
+      "calls": 131,
+      "used": 216010,
+      "leaked_reserved": 0,
+      "active_leases": 0,
+      "max_in_flight": 10,
+      "overshoot": 16010
+    },
+    {
+      "strategy": "post_hoc",
+      "error_model": "under",
+      "concurrency": 10,
+      "trial": 4,
       "limit": 200000,
       "calls": 128,
-      "used": 213412,
+      "used": 219411,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 13412
-    },
-    {
-      "strategy": "post_hoc",
-      "error_model": "under",
-      "concurrency": 10,
-      "trial": 3,
-      "limit": 200000,
-      "calls": 131,
-      "used": 218082,
-      "leaked_reserved": 0,
-      "active_leases": 0,
-      "max_in_flight": 10,
-      "overshoot": 18082
-    },
-    {
-      "strategy": "post_hoc",
-      "error_model": "under",
-      "concurrency": 10,
-      "trial": 4,
-      "limit": 200000,
-      "calls": 127,
-      "used": 215996,
-      "leaked_reserved": 0,
-      "active_leases": 0,
-      "max_in_flight": 10,
-      "overshoot": 15996
+      "overshoot": 19411
     },
     {
       "strategy": "post_hoc",
       "error_model": "under",
       "concurrency": 50,
       "trial": 0,
-      "limit": 200000,
-      "calls": 187,
-      "used": 291565,
-      "leaked_reserved": 0,
-      "active_leases": 0,
-      "max_in_flight": 50,
-      "overshoot": 91565
-    },
-    {
-      "strategy": "post_hoc",
-      "error_model": "under",
-      "concurrency": 50,
-      "trial": 1,
-      "limit": 200000,
-      "calls": 169,
-      "used": 288526,
-      "leaked_reserved": 0,
-      "active_leases": 0,
-      "max_in_flight": 50,
-      "overshoot": 88526
-    },
-    {
-      "strategy": "post_hoc",
-      "error_model": "under",
-      "concurrency": 50,
-      "trial": 2,
-      "limit": 200000,
-      "calls": 168,
-      "used": 278823,
-      "leaked_reserved": 0,
-      "active_leases": 0,
-      "max_in_flight": 50,
-      "overshoot": 78823
-    },
-    {
-      "strategy": "post_hoc",
-      "error_model": "under",
-      "concurrency": 50,
-      "trial": 3,
-      "limit": 200000,
-      "calls": 171,
-      "used": 278732,
-      "leaked_reserved": 0,
-      "active_leases": 0,
-      "max_in_flight": 50,
-      "overshoot": 78732
-    },
-    {
-      "strategy": "post_hoc",
-      "error_model": "under",
-      "concurrency": 50,
-      "trial": 4,
       "limit": 200000,
       "calls": 174,
-      "used": 286030,
+      "used": 271217,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 86030
+      "overshoot": 71217
+    },
+    {
+      "strategy": "post_hoc",
+      "error_model": "under",
+      "concurrency": 50,
+      "trial": 1,
+      "limit": 200000,
+      "calls": 145,
+      "used": 241687,
+      "leaked_reserved": 0,
+      "active_leases": 0,
+      "max_in_flight": 50,
+      "overshoot": 41687
+    },
+    {
+      "strategy": "post_hoc",
+      "error_model": "under",
+      "concurrency": 50,
+      "trial": 2,
+      "limit": 200000,
+      "calls": 155,
+      "used": 261852,
+      "leaked_reserved": 0,
+      "active_leases": 0,
+      "max_in_flight": 50,
+      "overshoot": 61852
+    },
+    {
+      "strategy": "post_hoc",
+      "error_model": "under",
+      "concurrency": 50,
+      "trial": 3,
+      "limit": 200000,
+      "calls": 167,
+      "used": 277786,
+      "leaked_reserved": 0,
+      "active_leases": 0,
+      "max_in_flight": 50,
+      "overshoot": 77786
+    },
+    {
+      "strategy": "post_hoc",
+      "error_model": "under",
+      "concurrency": 50,
+      "trial": 4,
+      "limit": 200000,
+      "calls": 165,
+      "used": 263178,
+      "leaked_reserved": 0,
+      "active_leases": 0,
+      "max_in_flight": 50,
+      "overshoot": 63178
     },
     {
       "strategy": "post_hoc",
@@ -1179,12 +1179,12 @@
       "concurrency": 200,
       "trial": 0,
       "limit": 200000,
-      "calls": 308,
-      "used": 505017,
+      "calls": 222,
+      "used": 350972,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 305017
+      "overshoot": 150972
     },
     {
       "strategy": "post_hoc",
@@ -1192,12 +1192,12 @@
       "concurrency": 200,
       "trial": 1,
       "limit": 200000,
-      "calls": 307,
-      "used": 492477,
+      "calls": 242,
+      "used": 392380,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 292477
+      "overshoot": 192380
     },
     {
       "strategy": "post_hoc",
@@ -1205,12 +1205,12 @@
       "concurrency": 200,
       "trial": 2,
       "limit": 200000,
-      "calls": 305,
-      "used": 508475,
+      "calls": 233,
+      "used": 384569,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 308475
+      "overshoot": 184569
     },
     {
       "strategy": "post_hoc",
@@ -1218,12 +1218,12 @@
       "concurrency": 200,
       "trial": 3,
       "limit": 200000,
-      "calls": 305,
-      "used": 496553,
+      "calls": 247,
+      "used": 394084,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 296553
+      "overshoot": 194084
     },
     {
       "strategy": "post_hoc",
@@ -1231,12 +1231,12 @@
       "concurrency": 200,
       "trial": 4,
       "limit": 200000,
-      "calls": 298,
-      "used": 512757,
+      "calls": 231,
+      "used": 401714,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 312757
+      "overshoot": 201714
     },
     {
       "strategy": "post_hoc",
@@ -1270,12 +1270,12 @@
       "concurrency": 10,
       "trial": 2,
       "limit": 200000,
-      "calls": 170,
-      "used": 215339,
+      "calls": 171,
+      "used": 213314,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 15339
+      "overshoot": 13314
     },
     {
       "strategy": "post_hoc",
@@ -1283,12 +1283,12 @@
       "concurrency": 10,
       "trial": 3,
       "limit": 200000,
-      "calls": 154,
-      "used": 211220,
+      "calls": 155,
+      "used": 211599,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 11220
+      "overshoot": 11599
     },
     {
       "strategy": "post_hoc",
@@ -1296,12 +1296,12 @@
       "concurrency": 10,
       "trial": 4,
       "limit": 200000,
-      "calls": 147,
-      "used": 209103,
+      "calls": 149,
+      "used": 211587,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 10,
-      "overshoot": 9103
+      "overshoot": 11587
     },
     {
       "strategy": "post_hoc",
@@ -1309,12 +1309,12 @@
       "concurrency": 50,
       "trial": 0,
       "limit": 200000,
-      "calls": 189,
-      "used": 270753,
+      "calls": 180,
+      "used": 255701,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 70753
+      "overshoot": 55701
     },
     {
       "strategy": "post_hoc",
@@ -1322,12 +1322,12 @@
       "concurrency": 50,
       "trial": 1,
       "limit": 200000,
-      "calls": 187,
-      "used": 264031,
+      "calls": 179,
+      "used": 253597,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 64031
+      "overshoot": 53597
     },
     {
       "strategy": "post_hoc",
@@ -1335,12 +1335,12 @@
       "concurrency": 50,
       "trial": 2,
       "limit": 200000,
-      "calls": 189,
-      "used": 258602,
+      "calls": 178,
+      "used": 251405,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 58602
+      "overshoot": 51405
     },
     {
       "strategy": "post_hoc",
@@ -1348,12 +1348,12 @@
       "concurrency": 50,
       "trial": 3,
       "limit": 200000,
-      "calls": 204,
-      "used": 270248,
+      "calls": 195,
+      "used": 257208,
       "leaked_reserved": 0,
       "active_leases": 0,
-      "max_in_flight": 50,
-      "overshoot": 70248
+      "max_in_flight": 48,
+      "overshoot": 57208
     },
     {
       "strategy": "post_hoc",
@@ -1361,12 +1361,12 @@
       "concurrency": 50,
       "trial": 4,
       "limit": 200000,
-      "calls": 190,
-      "used": 260496,
+      "calls": 183,
+      "used": 250390,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 50,
-      "overshoot": 60496
+      "overshoot": 50390
     },
     {
       "strategy": "post_hoc",
@@ -1374,12 +1374,12 @@
       "concurrency": 200,
       "trial": 0,
       "limit": 200000,
-      "calls": 333,
-      "used": 416299,
+      "calls": 224,
+      "used": 274212,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 216299
+      "overshoot": 74212
     },
     {
       "strategy": "post_hoc",
@@ -1387,12 +1387,12 @@
       "concurrency": 200,
       "trial": 1,
       "limit": 200000,
-      "calls": 326,
-      "used": 414375,
+      "calls": 253,
+      "used": 321391,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 214375
+      "overshoot": 121391
     },
     {
       "strategy": "post_hoc",
@@ -1400,12 +1400,12 @@
       "concurrency": 200,
       "trial": 2,
       "limit": 200000,
-      "calls": 320,
-      "used": 425454,
+      "calls": 233,
+      "used": 313232,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 225454
+      "overshoot": 113232
     },
     {
       "strategy": "post_hoc",
@@ -1413,12 +1413,12 @@
       "concurrency": 200,
       "trial": 3,
       "limit": 200000,
-      "calls": 330,
-      "used": 459421,
+      "calls": 233,
+      "used": 319901,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 259421
+      "overshoot": 119901
     },
     {
       "strategy": "post_hoc",
@@ -1426,12 +1426,12 @@
       "concurrency": 200,
       "trial": 4,
       "limit": 200000,
-      "calls": 325,
-      "used": 432685,
+      "calls": 259,
+      "used": 351925,
       "leaked_reserved": 0,
       "active_leases": 0,
       "max_in_flight": 200,
-      "overshoot": 232685
+      "overshoot": 151925
     }
   ]
 }
