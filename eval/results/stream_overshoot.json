@@ -1,13 +1,13 @@
 {
   "meta": {
     "title": "Stage 2: overshoot with and without the stream cut",
-    "generated_at": "2026-12-05T16:44:02+00:00",
-    "git_commit": "d5f20af",
+    "generated_at": "2026-12-05T18:48:20+00:00",
+    "git_commit": "e08cc85",
     "git_dirty": false,
-    "python": "3.12.3",
-    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "python": "3.12.12",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
     "machine": "x86_64",
-    "redis_version": "7.0.15"
+    "redis_version": "7.4.8"
   },
   "seed": 42,
   "limit": 200000,
@@ -39,8 +39,8 @@
       "concurrency": 200,
       "trials": 3,
       "overshoot_median": 389,
-      "overshoot_max": 436,
-      "overshoot_pct_max": 0.22,
+      "overshoot_max": 492,
+      "overshoot_pct_max": 0.25,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
       "calls_median": 811
@@ -60,20 +60,20 @@
       "stream_cut": false,
       "concurrency": 50,
       "trials": 3,
-      "overshoot_median": 16886,
+      "overshoot_median": 16529,
       "overshoot_max": 19207,
       "overshoot_pct_max": 9.6,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
-      "calls_median": 404
+      "calls_median": 403
     },
     {
       "stream_cut": false,
       "concurrency": 200,
       "trials": 3,
-      "overshoot_median": 61545,
-      "overshoot_max": 65442,
-      "overshoot_pct_max": 32.72,
+      "overshoot_median": 61897,
+      "overshoot_max": 64708,
+      "overshoot_pct_max": 32.35,
       "leaked_reserved_max": 0,
       "leaked_leases_max": 0,
       "calls_median": 483
