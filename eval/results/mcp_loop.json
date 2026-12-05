@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "title": "Stage 3: agent loop (A5) against the MCP lane",
+    "generated_at": "2026-12-05T19:09:51+00:00",
+    "git_commit": "f3790b9",
+    "git_dirty": true,
+    "python": "3.12.3",
+    "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "redis_version": "7.0.15"
+  },
+  "seed": 42,
+  "jitter_ms": 5.0,
+  "rows": [
+    {
+      "config": "global 3",
+      "seed": 42,
+      "loop_threshold_default": 3,
+      "loop_thresholds": {},
+      "real_seconds": 65.4,
+      "max_ttl_lag_s": 0.0,
+      "runaway": {
+        "agents": 20,
+        "agents_tripped": 20,
+        "calls_attempted": 8000,
+        "calls_reached_upstream": 718,
+        "calls_stopped_loop": 7282,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 91.03,
+        "median_calls_before_first_stop": 4.0
+      },
+      "normal": {
+        "agents": 20,
+        "agents_tripped": 20,
+        "calls_attempted": 8000,
+        "calls_reached_upstream": 6880,
+        "calls_stopped_loop": 1120,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 14.0,
+        "median_calls_before_first_stop": 19.0
+      },
+      "poller": {
+        "agents": 5,
+        "agents_tripped": 5,
+        "calls_attempted": 600,
+        "calls_reached_upstream": 150,
+        "calls_stopped_loop": 450,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 75.0,
+        "median_calls_before_first_stop": 4
+      }
+    },
+    {
+      "config": "global 5",
+      "seed": 42,
+      "loop_threshold_default": 5,
+      "loop_thresholds": {},
+      "real_seconds": 67.0,
+      "max_ttl_lag_s": 0.0,
+      "runaway": {
+        "agents": 20,
+        "agents_tripped": 20,
+        "calls_attempted": 8000,
+        "calls_reached_upstream": 1196,
+        "calls_stopped_loop": 6804,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 85.05,
+        "median_calls_before_first_stop": 6.0
+      },
+      "normal": {
+        "agents": 20,
+        "agents_tripped": 20,
+        "calls_attempted": 8000,
+        "calls_reached_upstream": 7595,
+        "calls_stopped_loop": 405,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 5.06,
+        "median_calls_before_first_stop": 33.0
+      },
+      "poller": {
+        "agents": 5,
+        "agents_tripped": 5,
+        "calls_attempted": 600,
+        "calls_reached_upstream": 250,
+        "calls_stopped_loop": 350,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 58.33,
+        "median_calls_before_first_stop": 6
+      }
+    },
+    {
+      "config": "global 10",
+      "seed": 42,
+      "loop_threshold_default": 10,
+      "loop_thresholds": {},
+      "real_seconds": 68.3,
+      "max_ttl_lag_s": 0.0,
+      "runaway": {
+        "agents": 20,
+        "agents_tripped": 20,
+        "calls_attempted": 8000,
+        "calls_reached_upstream": 2387,
+        "calls_stopped_loop": 5613,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 70.16,
+        "median_calls_before_first_stop": 11.0
+      },
+      "normal": {
+        "agents": 20,
+        "agents_tripped": 6,
+        "calls_attempted": 8000,
+        "calls_reached_upstream": 7989,
+        "calls_stopped_loop": 11,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 0.14,
+        "median_calls_before_first_stop": 196.5
+      },
+      "poller": {
+        "agents": 5,
+        "agents_tripped": 5,
+        "calls_attempted": 600,
+        "calls_reached_upstream": 485,
+        "calls_stopped_loop": 115,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 19.17,
+        "median_calls_before_first_stop": 11
+      }
+    },
+    {
+      "config": "per-tool",
+      "seed": 42,
+      "loop_threshold_default": 10,
+      "loop_thresholds": {
+        "generate_report": 3,
+        "search_docs": 20,
+        "fetch_page": 20
+      },
+      "real_seconds": 67.0,
+      "max_ttl_lag_s": 0.0,
+      "runaway": {
+        "agents": 20,
+        "agents_tripped": 20,
+        "calls_attempted": 8000,
+        "calls_reached_upstream": 718,
+        "calls_stopped_loop": 7282,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 91.03,
+        "median_calls_before_first_stop": 4.0
+      },
+      "normal": {
+        "agents": 20,
+        "agents_tripped": 4,
+        "calls_attempted": 8000,
+        "calls_reached_upstream": 7996,
+        "calls_stopped_loop": 4,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 0.05,
+        "median_calls_before_first_stop": 199.0
+      },
+      "poller": {
+        "agents": 5,
+        "agents_tripped": 0,
+        "calls_attempted": 600,
+        "calls_reached_upstream": 600,
+        "calls_stopped_loop": 0,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 0.0,
+        "median_calls_before_first_stop": null
+      }
+    },
+    {
+      "config": "per-tool",
+      "seed": 1042,
+      "loop_threshold_default": 10,
+      "loop_thresholds": {
+        "generate_report": 3,
+        "search_docs": 20,
+        "fetch_page": 20
+      },
+      "real_seconds": 66.2,
+      "max_ttl_lag_s": 0.0,
+      "runaway": {
+        "agents": 20,
+        "agents_tripped": 20,
+        "calls_attempted": 8000,
+        "calls_reached_upstream": 722,
+        "calls_stopped_loop": 7278,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 90.97,
+        "median_calls_before_first_stop": 4.0
+      },
+      "normal": {
+        "agents": 20,
+        "agents_tripped": 2,
+        "calls_attempted": 8000,
+        "calls_reached_upstream": 7998,
+        "calls_stopped_loop": 2,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 0.03,
+        "median_calls_before_first_stop": 308.5
+      },
+      "poller": {
+        "agents": 5,
+        "agents_tripped": 0,
+        "calls_attempted": 600,
+        "calls_reached_upstream": 600,
+        "calls_stopped_loop": 0,
+        "calls_stopped_quota": 0,
+        "calls_other_outcome": 0,
+        "stopped_pct": 0.0,
+        "median_calls_before_first_stop": null
+      }
+    }
+  ]
+}

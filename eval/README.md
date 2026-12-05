@@ -118,3 +118,17 @@ measure the budget path only.
 
 Result metadata ignores `eval/results/` when deciding whether the tree is
 dirty, because results are always written before they are committed.
+
+## Stage 3 run (`make eval-mcp`)
+
+`eval/mcp_runs.py` reuses the Stage 0 harness (simulated time, TTL
+compression) with the mock MCP server upstream. Three populations share one
+timeline: runaway agents (A5: one identical `generate_report` call every
+0.5–3 s), normal agents (varied tools, Zipf-skewed argument pools, so popular
+queries repeat), and pollers (the same status page every ~5 s, legitimately).
+
+It runs one global loop threshold (3, 5, 10) and per-tool thresholds set by
+cost class (`generate_report` 3, cheap reads 20), the latter also on a
+held-out seed. The normal-agent model is synthetic, like the human model:
+its repetition rate decides how many false trips a threshold causes, so treat
+those numbers as sensitivity, not as a measured property of real agents.
