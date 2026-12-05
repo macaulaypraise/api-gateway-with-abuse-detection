@@ -212,6 +212,16 @@ Interactive API documentation: `http://localhost:8000/docs` (local) or
 | POST   | `/admin/block-agent`        | Admin         | Block a user-agent string                |
 | GET    | `/admin/block-status/{ip}`  | Admin         | Check current block state of an IP       |
 | POST   | `/admin/shadow-mode`        | Admin         | Toggle shadow mode at runtime            |
+| GET    | `/gateway/items`, `/gateway/items/{id}` | User | Demo catalogue (v2 eval target; 12% of ids are 404) |
+| GET    | `/admin/rules`              | Admin         | Active rule set (v2) and recent versions |
+| POST   | `/admin/rules`              | Admin         | Validate and store a rule set (inactive) |
+| POST   | `/admin/rules/{v}/activate` | Admin         | Activate a version on every instance     |
+| GET    | `/admin/rules/count-stats`  | Admin         | Would-be actions per rule in count mode  |
+
+v2 abuse scoring (`ABUSE_ENGINE=v2`, the default) starts in **count mode**:
+it records what it would do and enforces nothing until an admin publishes and
+activates a rule set with `"mode": "enforce"`. Shadow mode, when on, forces
+every rule to count. Results: `eval/results/detection.md`.
 
 ---
 

@@ -375,11 +375,26 @@ def render_markdown(data: dict[str, Any]) -> str:
             f"{guesses} | {s['attacker_yield'] if s['attacker_yield'] is not None else 'n/a'} | "
             f"{pct(h['session_any_action_rate'])} | {pct(p.get('login_success_rate'))} |"
         )
-    lines += ["", data["notes"], ""]
+    lines += ["", data["notes"].rstrip(), ""]
     return "\n".join(lines)
 
 
-NOTES = """## Reading this
+NOTES = """## Why timing alone fails
+
+Timing regularity separates a bot only when the bot is regular. A1's exact
+1 s interval has a coefficient of variation near 0, and stays near 0 under
+5 ms of network jitter, which is why a scale-free measure (cv) catches it
+where v1's absolute threshold (stdev below 0.5 ms) failed at 1 ms of jitter.
+But an attacker only has to draw its gaps from a random distribution:
+Poisson gaps (A2) have cv = 1, inside the human range, and replayed human
+gaps (A3) are by definition indistinguishable. What an attacker cannot hide
+by pacing is what it is there to do. A scraper must request many distinct
+items, and a sweep hits every missing id; a stuffer must try many usernames
+with leaked passwords. Those goal signals carry A2 and A3 here; timing only
+adds weight against the cheapest bots. An attacker that gives up its goal
+to look human (A3m) is not caught, and fetches less than half as much.
+
+## Reading this
 
 - **A3m is undetectable by construction**: it browses and paces itself
   exactly like the primary population. Its recall should sit near the FPR.
@@ -482,8 +497,29 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--humans", type=int, default=250, help="per population per seed")
     p.add_argument("--probes", type=int, default=100, help="per seed")
+    p.add_argument(
+        "--render",
+        action="store_true",
+        help="rewrite detection.md and the plot from detection.json, no run",
+    )
     return p.parse_args()
 
 
+def render_only() -> None:
+    data = json.loads((RESULTS_DIR / "detection.json").read_text())
+    data["notes"] = NOTES
+    (RESULTS_DIR / "detection.json").write_text(json.dumps(data, indent=2) + "\n")
+    (RESULTS_DIR / "detection.md").write_text(render_markdown(data))
+    plot_roc(
+        RESULTS_DIR / "detection_roc.png",
+        data["held_out"]["roc"],
+        data["timing_only"]["roc"],
+    )
+
+
 if __name__ == "__main__":
-    asyncio.run(main(parse_args()))
+    cli = parse_args()
+    if cli.render:
+        render_only()
+    else:
+        asyncio.run(main(cli))

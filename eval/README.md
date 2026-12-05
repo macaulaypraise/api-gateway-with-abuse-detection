@@ -170,3 +170,35 @@ cost class (`generate_report` 3, cheap reads 20), the latter also on a
 held-out seed. The normal-agent model is synthetic, like the human model:
 its repetition rate decides how many false trips a threshold causes, so treat
 those numbers as sensitivity, not as a measured property of real agents.
+
+## Stage 4 run (`make eval-detection`)
+
+`eval/detection.py`, about 25 minutes on a laptop. Read the result in
+`detection.md`; the method is in the module docstring. In short:
+
+1. **Capture in count mode** (nothing enforced), v2 engine, legacy login
+   check off, 5 ms jitter. The score observer records every scored
+   request's signal components, for 250 humans per legitimate population
+   and 100 login probes per seed, plus every adversary.
+2. **Tune on seeds 1 and 2 only**: coordinate ascent over the six weights
+   for mean recall on A1, A2, A3, A4 and C0 at 1% FPR on the primary
+   population. A3m and A5 are reported but not tuned for.
+3. **Report on held-out seeds 101 and 102** at the tuned threshold: recall,
+   FPR per legitimate population, AUC, ROC (`detection_roc.png`), and timing
+   alone for comparison.
+4. **Enforce on seed 101**: v1 as shipped against the tuned v2 rule, on the
+   Stage 0 scenarios, with attacker yield.
+
+Legitimate populations: **primary** uses the timing model A3 mimics (your
+recordings when present, otherwise the synthetic defaults); **hard** is
+fast, regular, exploring people; **synthetic** is added when the primary is
+fitted to recordings. The false-positive rate is therefore a range, not a
+number. The hard population is where the score struggles.
+
+`--render` rewrites the markdown and plot from `detection.json` without a
+run. `--humans` and `--probes` scale the populations (smaller is faster and
+noisier: at 1% FPR, a population of 100 has one session of slack).
+
+The workflow `.github/workflows/eval.yml` (manual dispatch) reruns any
+simulated-time eval on a clean runner and uploads the result files.
+Latency and other real-clock runs stay local.

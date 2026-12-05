@@ -1,6 +1,6 @@
 # AGAD v1 baseline against adversary models
 
-Generated 2026-12-05T21:21:48+00:00 from commit `51ad384` (dirty). Seed 42. Human timing: synthetic-defaults.
+Generated 2026-12-05T22:10:15+00:00 from commit `a80476a` (dirty). Seed 42. Human timing: synthetic-defaults.
 
 In-process run: every v1 middleware, real Redis and Postgres, simulated time. *Jitter* adds |N(0, σ)| ms of arrival delay per request to model network noise. See `eval/README.md` for method and limits.
 
