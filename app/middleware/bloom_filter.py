@@ -2,6 +2,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from app.core.client_ip import get_client_ip
 from app.core.metrics import BLOOM_FILTER_HITS
 
 
@@ -20,7 +21,7 @@ class BloomFilterMiddleware(BaseHTTPMiddleware):
     async def dispatch(
         self, request: Request, call_next: RequestResponseEndpoint
     ) -> Response:
-        client_ip = request.client.host if request.client else "unknown"
+        client_ip = get_client_ip(request)
         user_agent = request.headers.get("User-Agent", "")
         bloom = request.app.state.bloom
 

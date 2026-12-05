@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     scraping_entropy_threshold: float = 0.5
     scraping_sample_size: int = 20
 
+    # Proxies whose X-Forwarded-For is trusted (comma-separated IPs/CIDRs).
+    # Empty = trust none, i.e. use the socket peer (v1 behaviour).
+    trusted_proxies: str = ""
+
     # Shadow mode
     shadow_mode_enabled: bool = True
     shadow_mode_redis_key: str = "config:shadow_mode_enabled"

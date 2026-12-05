@@ -3,6 +3,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from app.config import get_settings
+from app.core.client_ip import get_client_ip
 from app.core.clock import clock_from
 from app.core.exceptions import RateLimitExceededError
 from app.core.metrics import RATE_LIMIT_REJECTIONS
@@ -40,8 +41,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         redis = request.app.state.redis
-        client_host = request.client.host if request.client else "127.0.0.1"
-        client_id = getattr(request.state, "client_id", client_host)
+        client_id = getattr(request.state, "client_id", None) or get_client_ip(request)
 
         limiter = RateLimiter(redis, clock_from(request.app))
         allowed, remaining = await limiter.check_rate_limit(
