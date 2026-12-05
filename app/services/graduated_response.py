@@ -1,8 +1,9 @@
-import asyncio
 from enum import StrEnum
 
 import structlog
 from redis.asyncio import Redis
+
+from app.core.clock import REAL_CLOCK, Clock
 
 logger = structlog.get_logger()
 
@@ -30,8 +31,9 @@ class ClientState(StrEnum):
 
 
 class GraduatedResponseService:
-    def __init__(self, redis: Redis):
+    def __init__(self, redis: Redis, clock: Clock = REAL_CLOCK):
         self.redis = redis
+        self.clock = clock
 
     async def get_client_state(self, ip: str) -> ClientState:
         """
@@ -67,7 +69,7 @@ class GraduatedResponseService:
         The client still receives a response but is slowed down.
         Served with a Retry-After header by the middleware.
         """
-        await asyncio.sleep(THROTTLE_DELAY_SECONDS)
+        await self.clock.sleep(THROTTLE_DELAY_SECONDS)
 
     async def compute_abuse_score(
         self,

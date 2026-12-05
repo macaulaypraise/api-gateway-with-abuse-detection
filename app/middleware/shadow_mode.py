@@ -3,6 +3,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from app.config import get_settings
+from app.core.clock import clock_from
 from app.core.redis_client import is_shadow_mode_enabled
 from app.services.shadow_logger import ShadowLogger
 
@@ -39,7 +40,7 @@ class ShadowModeMiddleware(BaseHTTPMiddleware):
             request_id = getattr(request.state, "request_id", "unknown")
             client_id = getattr(request.state, "client_id", "anonymous")
 
-            logger = ShadowLogger(redis)
+            logger = ShadowLogger(redis, clock_from(request.app))
             await logger.log_shadow_event(
                 request_id=request_id,
                 rule_triggered=shadow_rule,

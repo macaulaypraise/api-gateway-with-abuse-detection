@@ -1,9 +1,10 @@
 import json
-import time
 from typing import Any
 
 import structlog
 from redis.asyncio import Redis
+
+from app.core.clock import REAL_CLOCK, Clock
 
 logger = structlog.get_logger()
 
@@ -22,8 +23,9 @@ class ShadowLogger:
     detection rules safely.
     """
 
-    def __init__(self, redis_client: Redis):
+    def __init__(self, redis_client: Redis, clock: Clock = REAL_CLOCK):
         self.redis = redis_client
+        self.clock = clock
 
     async def log_shadow_event(
         self,
@@ -41,7 +43,7 @@ class ShadowLogger:
             "client_id": client_id,
             "path": path,
             "reason": reason,
-            "timestamp": int(time.time()),
+            "timestamp": int(self.clock.now()),
         }
         await self.redis.set(key, json.dumps(event), ex=SHADOW_LOG_TTL)
         logger.info(

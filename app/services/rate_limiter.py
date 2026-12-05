@@ -1,7 +1,7 @@
-import time
-
 import structlog
 from redis.asyncio import Redis
+
+from app.core.clock import REAL_CLOCK, Clock
 
 logger = structlog.get_logger()
 
@@ -33,8 +33,9 @@ end
 
 
 class RateLimiter:
-    def __init__(self, redis_client: Redis):
+    def __init__(self, redis_client: Redis, clock: Clock = REAL_CLOCK):
         self.redis = redis_client
+        self.clock = clock
         self._script = self.redis.register_script(SLIDING_WINDOW_SCRIPT)
 
     async def check_rate_limit(
@@ -55,7 +56,7 @@ class RateLimiter:
             should proceed, remaining is how many requests are left.
         """
         key = f"rate_limit:{client_id}"
-        now = int(time.time() * 1000)  # milliseconds
+        now = self.clock.now_ms()
         request_id = f"{now}-{client_id}"
 
         result = await self._script(

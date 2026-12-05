@@ -1,15 +1,17 @@
 import statistics
-import time
 
 import structlog
 from redis.asyncio import Redis
+
+from app.core.clock import REAL_CLOCK, Clock
 
 logger = structlog.get_logger()
 
 
 class AbuseDetector:
-    def __init__(self, redis_client: Redis):
+    def __init__(self, redis_client: Redis, clock: Clock = REAL_CLOCK):
         self.redis = redis_client
+        self.clock = clock
 
     async def record_auth_failure(
         self,
@@ -71,7 +73,7 @@ class AbuseDetector:
     ) -> None:
         """Store the current request timestamp for timing entropy analysis."""
         key = f"request_times:{client_id}"
-        now = int(time.time() * 1000)
+        now = self.clock.now_ms()
 
         pipe = self.redis.pipeline()
         pipe.zadd(key, {str(now): now})

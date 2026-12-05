@@ -3,6 +3,7 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 
 from app.config import get_settings
+from app.core.clock import clock_from
 from app.core.database import AsyncSessionFactory
 from app.core.security import (
     create_access_token,
@@ -58,7 +59,7 @@ async def login(
     redis: Redis = Depends(get_redis),
 ) -> TokenResponse:
     client_ip = request.client.host if request.client else "unknown"
-    detector = AbuseDetector(redis)
+    detector = AbuseDetector(redis, clock_from(request.app))
 
     # Check credential stuffing before attempting auth
     is_stuffing, reason = await detector.is_credential_stuffing(

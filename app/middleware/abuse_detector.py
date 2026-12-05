@@ -3,6 +3,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from app.config import get_settings
+from app.core.clock import clock_from
 from app.core.metrics import ABUSE_DETECTIONS
 from app.core.redis_client import is_shadow_mode_enabled
 from app.services.abuse_detector import AbuseDetector
@@ -37,8 +38,9 @@ class AbuseDetectorMiddleware(BaseHTTPMiddleware):
         client_id = getattr(request.state, "client_id", "anonymous")
         client_ip = getattr(request.state, "client_ip", "unknown")
 
-        detector = AbuseDetector(redis)
-        graduated = GraduatedResponseService(redis)
+        clock = clock_from(request.app)
+        detector = AbuseDetector(redis, clock)
+        graduated = GraduatedResponseService(redis, clock)
 
         # Gather abuse signals
         ip_count_raw, user_count_raw = await redis.mget(

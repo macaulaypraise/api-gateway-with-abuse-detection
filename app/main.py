@@ -11,6 +11,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy.pool import QueuePool
 
 from app.config import Settings, get_settings
+from app.core.clock import REAL_CLOCK
 from app.core.database import engine
 from app.core.exceptions import (
     AbuseDetectedError,
@@ -39,6 +40,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger = structlog.get_logger()
 
     # ── Startup ───────────────────────────────────────────────
+    # Tests and the eval harness may set a FakeClock before startup.
+    if getattr(app.state, "clock", None) is None:
+        app.state.clock = REAL_CLOCK
+
     app.state.redis = await create_redis_client()
 
     # Initial Bloom filter load
