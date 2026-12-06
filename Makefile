@@ -26,10 +26,10 @@ lint:
 	poetry run mypy app eval mocks
 
 migrate:
-	docker compose exec app poetry run alembic upgrade head
+	docker compose exec app alembic upgrade head
 
 makemigration:
-	docker compose exec app poetry run alembic revision --autogenerate -m "$(msg)"
+	docker compose exec app alembic revision --autogenerate -m "$(msg)"
 
 load-test:
 	poetry run locust -f tests/load/locustfile.py \
